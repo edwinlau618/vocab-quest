@@ -358,6 +358,107 @@
       "alex","anna","ben","brian","chloe","chris","claire","daniel","diana","edward","emily","eric","eva","felix","george","hannah","helen","jason","jenny","jessica","john","julia","kevin","laura","leo","lucas","lucy","mark","matt","michael","mike","nancy","nick","paul","ryan","sophia","steve","susan","tim","tony","wendy"
     ]);
 
+    const IRREGULAR_LEMMAS = {
+      // Verbs
+      "was":"be","were":"be","been":"be","being":"be","am":"be","is":"be","are":"be",
+      "had":"have","has":"have","having":"have","did":"do","does":"do","done":"do",
+      "went":"go","gone":"go","going":"go","goes":"go","saw":"see","seen":"see",
+      "took":"take","taken":"take","came":"come","made":"make","got":"get","gotten":"get",
+      "gave":"give","given":"give","found":"find","thought":"think","told":"tell",
+      "became":"become","left":"leave","felt":"feel","brought":"bring","began":"begin","begun":"begin",
+      "kept":"keep","held":"hold","wrote":"write","written":"write","stood":"stand",
+      "heard":"hear","meant":"mean","met":"meet","ran":"run","paid":"pay","sat":"sit",
+      "spoke":"speak","spoken":"speak","lay":"lie","lain":"lie","led":"lead","read":"read",
+      "grew":"grow","grown":"grow","lost":"lose","fell":"fall","fallen":"fall","sent":"send",
+      "built":"build","understood":"understand","drew":"draw","drawn":"draw","broke":"break","broken":"break",
+      "spent":"spend","cut":"cut","rose":"rise","risen":"rise","drove":"drive","driven":"drive",
+      "bought":"buy","wore":"wear","worn":"wear","chose":"choose","chosen":"choose",
+      "caught":"catch","taught":"teach","knew":"know","known":"know","flew":"fly","flown":"fly",
+      "threw":"throw","thrown":"throw","shook":"shake","shaken":"shake","forgot":"forget","forgotten":"forget",
+      "stole":"steal","stolen":"steal","swam":"swim","swum":"swim","sang":"sing","sung":"sing",
+      "slept":"sleep","swept":"sweep","wept":"weep","fought":"fight","sought":"seek",
+      "said":"say","woke":"wake","woken":"wake","hid":"hide","hidden":"hide",
+      // Nouns
+      "children":"child","men":"man","women":"woman","teeth":"tooth","feet":"foot",
+      "mice":"mouse","geese":"goose","people":"person","wolves":"wolf","knives":"knife",
+      "lives":"life","leaves":"leaf","wives":"wife","halves":"half","thieves":"thief"
+    };
+
+    const NO_STRIP_S_WORDS = new Set([
+      "news","series","species","always","sometimes","perhaps","across","glass","class","grass","pass","dress","miss","kiss","less","boss","loss","cross","press","guess","focus","bus","plus","thus","this","gas","yes","was","has","his","its","ours","yours","theirs"
+    ]);
+
+    // Contraction fragments & invalid non-words from split apostrophes (e.g. hadn't -> hadn)
+    const INVALID_WORD_FRAGMENTS = new Set([
+      "hadn","didn","wasn","weren","haven","hasn","couldn","wouldn","shouldn",
+      "mustn","needn","daren","mayn","mightn","ain","aren","isn","shan","won","don"
+    ]);
+
+    function isValidEnglishWord(word) {
+      const w = String(word || "").trim().toLowerCase();
+      if (!w) return false;
+      if (w.includes(" ")) {
+        return w.split(/\s+/).every(part => /^[a-z]+(-[a-z]+)?$/.test(part));
+      }
+      if (!/^[a-z]+(-[a-z]+)?$/.test(w)) return false;
+      if (INVALID_WORD_FRAGMENTS.has(w)) return false;
+      // Reject words without vowels (except common 'y' words)
+      if (!/[aeiouy]/.test(w)) return false;
+      // Reject 3+ identical consecutive letters (e.g. zzz)
+      if (/(.)\1\1/.test(w)) return false;
+      return true;
+    }
+
+    function lemmatizeWord(raw) {
+      let w = String(raw || "").trim().toLowerCase();
+      if (!w || w.includes(" ") || w.length <= 3) return w;
+      if (IRREGULAR_LEMMAS[w]) return IRREGULAR_LEMMAS[w];
+
+      // Plurals / 3rd-person singular
+      if (!NO_STRIP_S_WORDS.has(w) && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us") && !w.endsWith("is")) {
+        if (w.endsWith("ies") && w.length > 4) {
+          return w.slice(0, -3) + "y";
+        }
+        if (w.endsWith("ves") && w.length > 4) {
+          return w.slice(0, -3) + "f";
+        }
+        if (/(ches|shes|xes|zes|oes)$/.test(w) && w.length > 4) {
+          return w.slice(0, -2);
+        }
+        return w.slice(0, -1);
+      }
+
+      // Past tense / past participle (-ed)
+      if (w.endsWith("ed") && w.length > 4) {
+        if (w.endsWith("ied") && w.length > 4) {
+          return w.slice(0, -3) + "y";
+        }
+        const stem = w.slice(0, -2);
+        // Doubled consonant: stopped -> stop, hopped -> hop
+        if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2] && !/[aeioulsz]/.test(stem[stem.length - 1])) {
+          return stem.slice(0, -1);
+        }
+        if (stem.endsWith("v") || stem.endsWith("c") || stem.endsWith("g")) {
+          return stem + "e";
+        }
+        return stem;
+      }
+
+      // Present participle / gerund (-ing)
+      if (w.endsWith("ing") && w.length > 5) {
+        const stem = w.slice(0, -3);
+        if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2] && !/[aeioulsz]/.test(stem[stem.length - 1])) {
+          return stem.slice(0, -1);
+        }
+        if (stem.endsWith("v") || stem.endsWith("c") || stem.endsWith("g") || stem.endsWith("z")) {
+          return stem + "e";
+        }
+        return stem;
+      }
+
+      return w;
+    }
+
     const MODE_LABELS = {
       choice: "Fill-in-the-Blank Choice",
       spelling: "Spelling Fill-in-the-Blank",
@@ -870,15 +971,22 @@
     }
 
     async function addSingleEntry() {
-      const word = document.getElementById("newWordInput").value.trim();
+      let word = document.getElementById("newWordInput").value.trim();
       let pos = document.getElementById("newPosInput").value.trim();
       let meaning = document.getElementById("newMeaningInput").value.trim();
       const example = document.getElementById("newExampleInput").value.trim();
       if (!word) return;
 
-      if (currentBankSubTab === "vocab" && COMMON_NAMES.has(word.toLowerCase())) {
-        showToast(`"${word}" looks like a personal name and was skipped.`);
-        return;
+      if (currentBankSubTab === "vocab") {
+        word = lemmatizeWord(word);
+        if (!isValidEnglishWord(word)) {
+          showToast(`"${word}" does not look like a valid English word and was skipped.`);
+          return;
+        }
+        if (COMMON_NAMES.has(word.toLowerCase())) {
+          showToast(`"${word}" looks like a personal name and was skipped.`);
+          return;
+        }
       }
 
       const list = currentBankSubTab === "idiom" ? idiomBank : vocabBank;
@@ -909,9 +1017,9 @@
       const existing = new Set(vocabBank.map(x => x.word.toLowerCase()));
       const unique = [];
       rawMatches.forEach(w => {
-        const lw = w.toLowerCase();
-        if (STOP_WORDS.has(lw) || COMMON_NAMES.has(lw) || existing.has(lw) || unique.includes(lw)) return;
-        unique.push(lw);
+        const base = lemmatizeWord(w);
+        if (base.length < 3 || !isValidEnglishWord(base) || STOP_WORDS.has(base) || COMMON_NAMES.has(base) || existing.has(base) || unique.includes(base)) return;
+        unique.push(base);
       });
       extractedList = unique;
       const countLabel = document.getElementById("extractedCountLabel");
