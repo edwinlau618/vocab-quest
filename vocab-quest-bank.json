@@ -1,0 +1,2184 @@
+{
+  "vocabBank": [
+    {
+      "word": "hesitate",
+      "pos": "verb",
+      "meaning": "猶豫；遲疑；顧慮 (pause before saying or doing something because of uncertainty)",
+      "example": "Do not hesitate to ask your teacher for help.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "fragile",
+      "pos": "adj.",
+      "meaning": "易碎的；脆弱的；虛弱的 (easily broken or damaged)",
+      "example": "Please handle the fragile glass vase carefully.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "curious",
+      "pos": "adj.",
+      "meaning": "好奇的；求知慾強的；奇特的 (eager to know or learn something)",
+      "example": "The curious puppy explored every corner of the garden.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "develop",
+      "pos": "verb",
+      "meaning": "發展；開發；培養；養成 (grow or cause to grow and become more advanced)",
+      "example": "Reading every day helps develop a strong vocabulary.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "courage",
+      "pos": "noun",
+      "meaning": "勇氣；膽量；無畏 (the ability to do something that frightens you)",
+      "example": "It takes courage to speak in front of the whole school.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "ancient",
+      "pos": "adj.",
+      "meaning": "古老的；古代的；年老的 (belonging to the very distant past)",
+      "example": "We saw ancient pottery at the history museum.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "generous",
+      "pos": "adj.",
+      "meaning": "慷慨的；大方的；寬厚的 (willing to give and share freely)",
+      "example": "She was generous enough to share her snacks with everyone.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "predict",
+      "pos": "verb",
+      "meaning": "預測；預言；預告 (say what will happen in the future)",
+      "example": "Meteorologists predict sunny weather for the weekend.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "dursley",
+      "pos": "vocab",
+      "meaning": "德思禮",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "number",
+      "pos": "vocab",
+      "meaning": "數位；報數；遍號碼；編號",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "four",
+      "pos": "vocab",
+      "meaning": "四",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "privet",
+      "pos": "vocab",
+      "meaning": "女貞",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "drive",
+      "pos": "vocab",
+      "meaning": "駕駛；逼；逼勒；逼迫",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "proud",
+      "pos": "vocab",
+      "meaning": "自豪的；敖；傲；傲岸",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "perfectly",
+      "pos": "vocab",
+      "meaning": "完美；完全地",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "normal",
+      "pos": "vocab",
+      "meaning": "普通的；標準；常態；通常",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "thank",
+      "pos": "vocab",
+      "meaning": "感謝；稱謝；道謝；感激",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "last",
+      "pos": "vocab",
+      "meaning": "最後的；持續；歷時；延續",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "people",
+      "pos": "vocab",
+      "meaning": "人們；大眾；氓；甿",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "expect",
+      "pos": "vocab",
+      "meaning": "預計；等候；冀；恇",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "involved",
+      "pos": "vocab",
+      "meaning": "涉及；當事；复雜難懂的；關系密切的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "anything",
+      "pos": "vocab",
+      "meaning": "任何事物；無論何事；諸",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "strange",
+      "pos": "vocab",
+      "meaning": "奇怪的；怪；傀；可怪",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "mysterious",
+      "pos": "vocab",
+      "meaning": "神秘；奧；莫名其妙；神祕",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "hold",
+      "pos": "vocab",
+      "meaning": "抓住；把；把握；包",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "nonsense",
+      "pos": "vocab",
+      "meaning": "廢話；廢物；豪語",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "beefy",
+      "pos": "vocab",
+      "meaning": "仡",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "hardly",
+      "pos": "vocab",
+      "meaning": "幾乎不；毫不；簡直不",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "neck",
+      "pos": "vocab",
+      "meaning": "脖子；脖；脰；擁抱",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "although",
+      "pos": "vocab",
+      "meaning": "雖然；頂；儘管；饒",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "large",
+      "pos": "vocab",
+      "meaning": "大的；褒；大；大號",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "moustache",
+      "pos": "vocab",
+      "meaning": "鬍子；鬍；髭",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "thin",
+      "pos": "vocab",
+      "meaning": "薄的；薄；孱弱；單",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "blonde",
+      "pos": "vocab",
+      "meaning": "金髮女郎",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "nearly",
+      "pos": "vocab",
+      "meaning": "幾乎；差不多；垂；幾",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "twice",
+      "pos": "vocab",
+      "meaning": "兩次",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "usual",
+      "pos": "vocab",
+      "meaning": "通常；慣例的；恆；如常",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "amount",
+      "pos": "vocab",
+      "meaning": "數量；等於；共計；合計",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "came",
+      "pos": "vocab",
+      "meaning": "來了；發生；過來；來",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "useful",
+      "pos": "vocab",
+      "meaning": "有用；頂事；合意的；益",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "spent",
+      "pos": "vocab",
+      "meaning": "花費",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "time",
+      "pos": "vocab",
+      "meaning": "時間；安排正在；倍；遍",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "craning",
+      "pos": "vocab",
+      "meaning": "起重",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "garden",
+      "pos": "vocab",
+      "meaning": "花園；果園；圃",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "fences",
+      "pos": "vocab",
+      "meaning": "柵欄；笆；樊；栫",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "spying",
+      "pos": "vocab",
+      "meaning": "間諜活動；刺探；諜；間諜",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "neighbours",
+      "pos": "vocab",
+      "meaning": "鄰居；比鄰；鄰；鄰接",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "small",
+      "pos": "vocab",
+      "meaning": "小的；薄；芾；嘒",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "called",
+      "pos": "vocab",
+      "meaning": "被稱為；拜訪；拜會；拜望",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "dudley",
+      "pos": "vocab",
+      "meaning": "達德利",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "opinion",
+      "pos": "vocab",
+      "meaning": "觀點；見；見解；看法",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "finer",
+      "pos": "vocab",
+      "meaning": "更精細；優勝；優越",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "anywhere",
+      "pos": "vocab",
+      "meaning": "任何地方；隨處；隨地；無處",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "everything",
+      "pos": "vocab",
+      "meaning": "一切；事事；萬事",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "wanted",
+      "pos": "vocab",
+      "meaning": "通緝",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "secret",
+      "pos": "vocab",
+      "meaning": "秘密；暗；奧妙；保密",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "greatest",
+      "pos": "vocab",
+      "meaning": "最偉大的；昄；大；非常",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "fear",
+      "pos": "vocab",
+      "meaning": "害怕；怖；怵；憚",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "somebody",
+      "pos": "vocab",
+      "meaning": "某人；誰；有些人",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "discover",
+      "pos": "vocab",
+      "meaning": "發現；暴露；查出",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "think",
+      "pos": "vocab",
+      "meaning": "思考；揣想；打量；當",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "bear",
+      "pos": "vocab",
+      "meaning": "熊；揹；揹負；承",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "anyone",
+      "pos": "vocab",
+      "meaning": "任何人；誰；重要人物",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "found",
+      "pos": "vocab",
+      "meaning": "成立；勘查；勘探；創辦",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "potters",
+      "pos": "vocab",
+      "meaning": "陶工；徘徊；製陶工人",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "potter",
+      "pos": "vocab",
+      "meaning": "波特；徘徊；製陶工人",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "sister",
+      "pos": "vocab",
+      "meaning": "姊姊；姐；姐姐；妹",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "haven",
+      "pos": "vocab",
+      "meaning": "避風港；避難所；港口",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "several",
+      "pos": "vocab",
+      "meaning": "一些；個別的；好幾；幾",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "years",
+      "pos": "vocab",
+      "meaning": "年；齡；年份；年華",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "fact",
+      "pos": "vocab",
+      "meaning": "事實；景況；實",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "pretended",
+      "pos": "vocab",
+      "meaning": "假裝；假裝的；虛假",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "good",
+      "pos": "vocab",
+      "meaning": "好的；不賴；姤；乖",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "nothing",
+      "pos": "vocab",
+      "meaning": "沒有什麼；零；蔑；莫",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "husband",
+      "pos": "vocab",
+      "meaning": "丈夫；愛人；夫；老伴兒",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "undursleyish",
+      "pos": "vocab",
+      "meaning": "溫德斯利語",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "possible",
+      "pos": "vocab",
+      "meaning": "可能的；可能；可以",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "shuddered",
+      "pos": "vocab",
+      "meaning": "顫抖著；不寒而慄；打冷戰；打戰",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "arrived",
+      "pos": "vocab",
+      "meaning": "到達的；到；到達；抵達",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "street",
+      "pos": "vocab",
+      "meaning": "街道；街；街頭",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "knew",
+      "pos": "vocab",
+      "meaning": "知道；懂；懂得；了",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "never",
+      "pos": "vocab",
+      "meaning": "絕不；從來不；從來沒有；決不",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "seen",
+      "pos": "vocab",
+      "meaning": "見過；瞅；瞅見；睹",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "another",
+      "pos": "vocab",
+      "meaning": "其他；彼；別；另",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "reason",
+      "pos": "vocab",
+      "meaning": "原因；常情；道理；故",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "keeping",
+      "pos": "vocab",
+      "meaning": "保持；保存；保管；保持的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "away",
+      "pos": "vocab",
+      "meaning": "離開；離；離去；遠",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "want",
+      "pos": "vocab",
+      "meaning": "想；愒；想望；缺乏",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "mixing",
+      "pos": "vocab",
+      "meaning": "混合；混頻",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "child",
+      "pos": "vocab",
+      "meaning": "孩子；兒；兒女；兒童",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "woke",
+      "pos": "vocab",
+      "meaning": "醒了；喚醒；叫醒；覺",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "dull",
+      "pos": "vocab",
+      "meaning": "乏味的；暗；板滯；笨",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "grey",
+      "pos": "vocab",
+      "meaning": "灰色的；斑白；蒼；蒼蒼",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "tuesday",
+      "pos": "vocab",
+      "meaning": "週二；星期二",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "story",
+      "pos": "vocab",
+      "meaning": "故事；報道；情節",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "starts",
+      "pos": "vocab",
+      "meaning": "開始；草創；創；發動",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "cloudy",
+      "pos": "vocab",
+      "meaning": "多雲；薈；溷；陰沉",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "outside",
+      "pos": "vocab",
+      "meaning": "外部；表面；面；面子",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "suggest",
+      "pos": "vocab",
+      "meaning": "建議；暗示；促成",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "things",
+      "pos": "vocab",
+      "meaning": "事物；東西；事；事情",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "soon",
+      "pos": "vocab",
+      "meaning": "很快；不久；快；寧願",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "happening",
+      "pos": "vocab",
+      "meaning": "正在發生；故；事件",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "country",
+      "pos": "vocab",
+      "meaning": "國家；邦；本土；國",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "hummed",
+      "pos": "vocab",
+      "meaning": "哼哼著；哼；嘶；吟",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "picked",
+      "pos": "vocab",
+      "meaning": "挑選的；采摘的；精；精銳",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "boring",
+      "pos": "vocab",
+      "meaning": "無聊的；煩人的；討厭的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "work",
+      "pos": "vocab",
+      "meaning": "工作；辦事；干；幹",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "gossiped",
+      "pos": "vocab",
+      "meaning": "八卦的；擺龍門陣；扯；閒話",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "happily",
+      "pos": "vocab",
+      "meaning": "高興地；順；順當；順利",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "wrestled",
+      "pos": "vocab",
+      "meaning": "摔角；搏鬥；扭打",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "screaming",
+      "pos": "vocab",
+      "meaning": "尖叫；喊叫；號叫；驚叫",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "high",
+      "pos": "vocab",
+      "meaning": "高的；昂；昂貴的；崇",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "chair",
+      "pos": "vocab",
+      "meaning": "椅子；使就任要職；使入座；席位",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "none",
+      "pos": "vocab",
+      "meaning": "沒有任何；毫不；一點也不；毫無",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "noticed",
+      "pos": "vocab",
+      "meaning": "注意到；睬；覺察；看到",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "tawny",
+      "pos": "vocab",
+      "meaning": "黃褐色；黃褐色的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "flutter",
+      "pos": "vocab",
+      "meaning": "撲；抖動；發抖；煩擾",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "past",
+      "pos": "vocab",
+      "meaning": "過去的；舊；往；過去",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "window",
+      "pos": "vocab",
+      "meaning": "窗戶；窗；窗口",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "half",
+      "pos": "vocab",
+      "meaning": "一半；半；半截；半拉",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "eight",
+      "pos": "vocab",
+      "meaning": "八；捌",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "briefcase",
+      "pos": "vocab",
+      "meaning": "公事包；公文包；皮包",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "pecked",
+      "pos": "vocab",
+      "meaning": "啄；吃一點點；扔石頭；咮",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "cheek",
+      "pos": "vocab",
+      "meaning": "臉頰；膽大妄為；頰；放肆",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "tried",
+      "pos": "vocab",
+      "meaning": "嘗試過；嘗試；睯；謀求",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "kiss",
+      "pos": "vocab",
+      "meaning": "吻；拂；接吻；親",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "goodbye",
+      "pos": "vocab",
+      "meaning": "再見；面辭",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "missed",
+      "pos": "vocab",
+      "meaning": "錯過了；錯過；掛念；掛牽",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "having",
+      "pos": "vocab",
+      "meaning": "擁有；菲薄的；吝嗇的；所有",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "tantrum",
+      "pos": "vocab",
+      "meaning": "發脾氣；發怒；發脾气",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "throwing",
+      "pos": "vocab",
+      "meaning": "投擲；攛；打入；丟",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "cereal",
+      "pos": "vocab",
+      "meaning": "穀物；谷；穀類；禾",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "walls",
+      "pos": "vocab",
+      "meaning": "牆壁；壁；牆；廧",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "little",
+      "pos": "vocab",
+      "meaning": "小的；不足的；短的；微小",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "tyke",
+      "pos": "vocab",
+      "meaning": "泰克",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "chortled",
+      "pos": "vocab",
+      "meaning": "咯咯地笑；噴著氣弄響鼻",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "left",
+      "pos": "vocab",
+      "meaning": "左邊；嚮左；左；左面",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "house",
+      "pos": "vocab",
+      "meaning": "房子；房；館；收容",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "backed",
+      "pos": "vocab",
+      "meaning": "支持的；賭錢；冀；襄",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "corner",
+      "pos": "vocab",
+      "meaning": "角落；拐角；犄角；角",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "first",
+      "pos": "vocab",
+      "meaning": "第一的；初；第一；第一個",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "sign",
+      "pos": "vocab",
+      "meaning": "符號；標；摽；標記",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "something",
+      "pos": "vocab",
+      "meaning": "某物",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "peculiar",
+      "pos": "vocab",
+      "meaning": "奇特；特有；異常；特有財產",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "reading",
+      "pos": "vocab",
+      "meaning": "閱讀；讀；讀書；讀數",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "second",
+      "pos": "vocab",
+      "meaning": "第二；伯仲叔季；第二次；倅",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "realise",
+      "pos": "vocab",
+      "meaning": "意識到；辦到；酬；覺悟",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "jerked",
+      "pos": "vocab",
+      "meaning": "猛地；搐；搐動；抖",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "head",
+      "pos": "vocab",
+      "meaning": "頭；督辦；魁；領袖",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "around",
+      "pos": "vocab",
+      "meaning": "大約；光景；靠；靠近",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "look",
+      "pos": "vocab",
+      "meaning": "看；朝向；瞅；觀",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "tabby",
+      "pos": "vocab",
+      "meaning": "虎斑貓；有條紋的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "standing",
+      "pos": "vocab",
+      "meaning": "常設；長期的；長遠；地位",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "sight",
+      "pos": "vocab",
+      "meaning": "視線；風光；景象；看",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "thinking",
+      "pos": "vocab",
+      "meaning": "思維；思路；思索",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "must",
+      "pos": "vocab",
+      "meaning": "必須；必；必得；霉",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "trick",
+      "pos": "vocab",
+      "meaning": "詭計；鬼點子；伎；哄騙",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "light",
+      "pos": "vocab",
+      "meaning": "光；薄；粗心；淡",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "blinked",
+      "pos": "vocab",
+      "meaning": "眨眼；撲閃；霎眼；眨",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "stared",
+      "pos": "vocab",
+      "meaning": "凝視著；瞠目；瞠視；瞪",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "back",
+      "pos": "vocab",
+      "meaning": "後退；背面；後；後邊",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "drove",
+      "pos": "vocab",
+      "meaning": "開車；畜群；噳",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "road",
+      "pos": "vocab",
+      "meaning": "路；道；道路",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "watched",
+      "pos": "vocab",
+      "meaning": "看過；把；察看；觀",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "mirror",
+      "pos": "vocab",
+      "meaning": "鏡子；反映；鑒；鏡",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "said",
+      "pos": "vocab",
+      "meaning": "說；表示；稱；道",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "looking",
+      "pos": "vocab",
+      "meaning": "尋找；廋疏",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "cats",
+      "pos": "vocab",
+      "meaning": "貓；惡婦",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "couldn",
+      "pos": "vocab",
+      "meaning": "不能",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "read",
+      "pos": "vocab",
+      "meaning": "讀；讀書；開卷；有學問的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "maps",
+      "pos": "vocab",
+      "meaning": "地圖；測繪；圖",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "signs",
+      "pos": "vocab",
+      "meaning": "跡象；標；摽；標記",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "gave",
+      "pos": "vocab",
+      "meaning": "給了；賜給；發放；發給",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "himself",
+      "pos": "vocab",
+      "meaning": "他自己",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "shake",
+      "pos": "vocab",
+      "meaning": "搖；播蕩；顫抖；顫悠",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "mind",
+      "pos": "vocab",
+      "meaning": "頭腦；德；精神；神志",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "towards",
+      "pos": "vocab",
+      "meaning": "向；朝；衝；對於",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "town",
+      "pos": "vocab",
+      "meaning": "鎮；城；城市；城鎮",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "thought",
+      "pos": "vocab",
+      "meaning": "想法；關懷；念；念頭",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "except",
+      "pos": "vocab",
+      "meaning": "除了；除；除了 ... 之外；開去",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "order",
+      "pos": "vocab",
+      "meaning": "命令；程；程序；飭令",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "drills",
+      "pos": "vocab",
+      "meaning": "演習；播種機；操練；操演",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "hoping",
+      "pos": "vocab",
+      "meaning": "希望；巴；冀；期",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "edge",
+      "pos": "vocab",
+      "meaning": "邊緣；塝；邊；邊沿",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "driven",
+      "pos": "vocab",
+      "meaning": "驅動的；受到驅策的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "else",
+      "pos": "vocab",
+      "meaning": "別的；別地；否則；還",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "morning",
+      "pos": "vocab",
+      "meaning": "早晨；晨；初期；旦",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "traffic",
+      "pos": "vocab",
+      "meaning": "交通；販賣；營業；貿易",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "help",
+      "pos": "vocab",
+      "meaning": "幫助；幫；幫扶；幫忙",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "noticing",
+      "pos": "vocab",
+      "meaning": "注意到；睬；覺察；看到",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "seemed",
+      "pos": "vocab",
+      "meaning": "似乎；仿佛；倣佛；見得",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "strangely",
+      "pos": "vocab",
+      "meaning": "奇怪地",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "dressed",
+      "pos": "vocab",
+      "meaning": "穿著；服裝的；連衣裙的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "cloaks",
+      "pos": "vocab",
+      "meaning": "斗篷；氅；大衣；隱秘",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "funny",
+      "pos": "vocab",
+      "meaning": "有趣的；好笑；滑稽；可笑",
+      "example": "",
+      "correct": 1,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "clothes",
+      "pos": "vocab",
+      "meaning": "衣服；服；服裝；件",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "young",
+      "pos": "vocab",
+      "meaning": "年輕的；初期的；妙齡；年青",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "supposed",
+      "pos": "vocab",
+      "meaning": "假設；假想的；虛构的；虛設的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "stupid",
+      "pos": "vocab",
+      "meaning": "愚蠢的；笨；笨拙；癡",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "fashion",
+      "pos": "vocab",
+      "meaning": "時尚；方法；方式；塑",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "drummed",
+      "pos": "vocab",
+      "meaning": "擊鼓的；鼓",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "fingers",
+      "pos": "vocab",
+      "meaning": "手指；捻弄；指",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "steering",
+      "pos": "vocab",
+      "meaning": "轉向；操舵",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "wheel",
+      "pos": "vocab",
+      "meaning": "車輪；轂；軱；盤旋",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "eyes",
+      "pos": "vocab",
+      "meaning": "眼睛；鼻兒；睛；眸",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "fell",
+      "pos": "vocab",
+      "meaning": "跌倒了；暴；暴烈；殘",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "huddle",
+      "pos": "vocab",
+      "meaning": "亂堆；熟思",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "weirdos",
+      "pos": "vocab",
+      "meaning": "怪人；怪物",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "quite",
+      "pos": "vocab",
+      "meaning": "相當；比較；的確；夠",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "close",
+      "pos": "vocab",
+      "meaning": "關閉；閉合；邇；緊",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "whispering",
+      "pos": "vocab",
+      "meaning": "耳語；呤；聶",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "excitedly",
+      "pos": "vocab",
+      "meaning": "興奮地；勃然；踴躍",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "together",
+      "pos": "vocab",
+      "meaning": "一起；沉著的；老是在一起的；形影相吊的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "enraged",
+      "pos": "vocab",
+      "meaning": "激怒了；懥",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "couple",
+      "pos": "vocab",
+      "meaning": "夫妻；遏；儷；雙",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "weren",
+      "pos": "vocab",
+      "meaning": "是",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "older",
+      "pos": "vocab",
+      "meaning": "較老的；蒼老；陳；陳腐",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "wearing",
+      "pos": "vocab",
+      "meaning": "穿著；穿用的；磨損的",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "emerald",
+      "pos": "vocab",
+      "meaning": "翠；翠綠；翡翠的；翠綠色",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "green",
+      "pos": "vocab",
+      "meaning": "綠色的；變成綠；滄；蒼翠",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "cloak",
+      "pos": "vocab",
+      "meaning": "披風；氅；大衣；斗篷",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "nerve",
+      "pos": "vocab",
+      "meaning": "神經；膽量；勇氣；鼓起勇氣",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "struck",
+      "pos": "vocab",
+      "meaning": "擊中；罷工；簸動；觸",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "probably",
+      "pos": "vocab",
+      "meaning": "大概；殆；多半",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "silly",
+      "pos": "vocab",
+      "meaning": "愚蠢的；笨；癡；憨",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "stunt",
+      "pos": "vocab",
+      "meaning": "特技；絕技；阻礙成長",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "obviously",
+      "pos": "vocab",
+      "meaning": "明顯地；分明；明顯",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "collecting",
+      "pos": "vocab",
+      "meaning": "收集；搜集；蒐集",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "moved",
+      "pos": "vocab",
+      "meaning": "搬家了；擺；搬；搬家",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "minutes",
+      "pos": "vocab",
+      "meaning": "分分鐘；測定時間；記錄；摘錄",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "later",
+      "pos": "vocab",
+      "meaning": "之後；底下；回頭；以後",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "grunnings",
+      "pos": "vocab",
+      "meaning": "格魯寧斯",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "park",
+      "pos": "vocab",
+      "meaning": "公園；囿；園林；寄",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "always",
+      "pos": "vocab",
+      "meaning": "總是；從來；老；老是",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "office",
+      "pos": "vocab",
+      "meaning": "辦公室；辦事處；處",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "ninth",
+      "pos": "vocab",
+      "meaning": "第九",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "floor",
+      "pos": "vocab",
+      "meaning": "地面；層；地板；鋪砌",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "might",
+      "pos": "vocab",
+      "meaning": "可能；或；強權；威",
+      "example": "",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    }
+  ],
+  "idiomBank": [
+    {
+      "word": "break a leg",
+      "pos": "idiom",
+      "meaning": "祝你好運 (good luck)",
+      "example": "Break a leg at your piano recital tonight!",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "piece of cake",
+      "pos": "idiom",
+      "meaning": "輕而易舉；小菜一碟 (something very easy to do)",
+      "example": "The spelling test was a piece of cake for her.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "under the weather",
+      "pos": "idiom",
+      "meaning": "身體不適；有點生病 (feeling slightly ill or tired)",
+      "example": "I stayed home today because I felt under the weather.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    },
+    {
+      "word": "once in a blue moon",
+      "pos": "idiom",
+      "meaning": "千載難逢；極少發生 (very rarely)",
+      "example": "We only eat fast food once in a blue moon.",
+      "correct": 0,
+      "wrong": 0,
+      "streak": 0
+    }
+  ]
+}
