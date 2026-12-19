@@ -1,1160 +1,1237 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vocab Quest — Kid Knight vs. Fire Dragon</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       min-height: 100vh;
     }
-    .glass-card {
-      background: rgba(30, 41, 59, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    .tile-active {
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
-    }
-    .slot-box {
+    .blank-slot {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.9rem;
-      height: 2.3rem;
-      border-bottom: 3px solid #38bdf8;
-      font-size: 1.25rem;
-      font-weight: 800;
-      text-transform: lowercase;
-      margin: 0 2px;
+      min-width: 24px;
+      height: 36px;
+      margin: 0 3px;
+      border-bottom: 3px solid #94a3b8;
+      font-size: 1.35rem;
+      font-weight: 700;
       color: #f8fafc;
+      text-transform: lowercase;
+      transition: all 0.15s ease;
     }
-    .slot-space {
-      display: inline-block;
-      width: 0.9rem;
-    }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
-    }
-    .animate-shake { animation: shake 0.35s ease; }
-    @keyframes bounceIn {
-      0% { transform: scale(0.92); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-bounce-in { animation: bounceIn 0.25s ease-out; }
+    .blank-slot.active { border-bottom-color: #f59e0b; transform: translateY(-2px); }
+    .blank-slot.correct { border-bottom-color: #22c55e; color: #4ade80; }
+    .blank-slot.wrong { border-bottom-color: #ef4444; color: #f87171; }
+    .track-tile { width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+    .track-tile.knight { background: rgba(56,189,248,0.28); border-color: #38bdf8; font-size: 1.15rem; }
+    .track-tile.dragon { background: rgba(239,68,68,0.28); border-color: #ef4444; font-size: 1.15rem; }
+    .track-tile.both { background: rgba(245,158,11,0.35); border-color: #f59e0b; font-size: 1.1rem; }
   </style>
 </head>
-<body class="p-3 sm:p-6">
-  <div class="max-w-4xl mx-auto space-y-4">
-
+<body class="p-4 md:p-6">
+  <div class="max-w-4xl mx-auto">
     <!-- Header -->
-    <header class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-2xl shadow-lg">
-          ⚔️
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">Vocab Quest</h1>
-          <p class="text-xs text-slate-300">Kid Knight vs. Fire Dragon • English Adventure</p>
-        </div>
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5 bg-slate-800/80 border border-slate-700 rounded-2xl p-4 shadow-xl">
+      <div>
+        <h1 class="text-2xl font-bold text-amber-400 flex items-center gap-2">⚔️ Vocab Quest</h1>
+        <p class="text-xs text-slate-400">Kid Knight vs. Fire Dragon • GitHub Pages + Firebase Cloud Sync</p>
       </div>
-
-      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
-        <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/30">
-          ⭐ <span id="headerStars">0</span>
-        </span>
-        <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-          🔥 <span id="headerStreak">0</span>
-        </span>
-        <span class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30">
-          Stage <span id="headerStage">1</span>
-        </span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="rankBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-600/30 border border-amber-500/50 text-amber-200">段位：銅3</span>
+        <span id="bestRankBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600/30 border border-emerald-500/50 text-emerald-200">🏆 最高：銅3</span>
+        <span id="livesBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-600/30 border border-rose-500/50 text-rose-200">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</span>
+        <select id="activeBankSelect" onchange="changeActiveBank(this.value)" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-xs text-slate-100">
+          <option value="master">總字庫 (Master)</option>
+        </select>
+        <button onclick="toggleAccent()" id="accentBtn" class="px-2.5 py-1 rounded-lg text-xs bg-slate-700 hover:bg-slate-600">🇺🇸 US</button>
+        <button onclick="toggleSlow()" id="slowBtn" class="px-2.5 py-1 rounded-lg text-xs bg-slate-700 hover:bg-slate-600">🐢 Normal</button>
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
-    <nav class="grid grid-cols-2 gap-2">
-      <button id="tabPlayBtn" onclick="switchMainTab('play')"
-        class="py-2.5 px-4 rounded-xl font-bold text-sm transition bg-sky-600 text-white shadow-lg">
-        🎮 Play Game
-      </button>
-      <button id="tabBankBtn" onclick="switchMainTab('bank')"
-        class="py-2.5 px-4 rounded-xl font-bold text-sm transition bg-slate-800 text-slate-300 hover:bg-slate-700">
-        📚 Word Bank
-      </button>
+    <!-- Nav Tabs -->
+    <nav class="flex flex-wrap gap-2 mb-5">
+      <button onclick="switchTab('game')" id="tab-game" class="px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900">🎮 戰鬥遊戲</button>
+      <button onclick="switchTab('bank')" id="tab-bank" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700">📚 Word Bank</button>
     </nav>
 
-    <!-- PLAY VIEW -->
-    <main id="playView" class="space-y-4">
+    <!-- GAME VIEW -->
+    <section id="view-game" class="space-y-4">
+      <!-- Mode Selector -->
+      <div class="flex flex-wrap gap-2 bg-slate-800/70 p-3 rounded-2xl border border-slate-700">
+        <button onclick="setMode('choice')" id="mode-choice" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">Fill-in-the-Blank Choice</button>
+        <button onclick="setMode('idiom')" id="mode-idiom" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200">🧩 Idiom Fill-in-the-Blank Choice</button>
+        <button onclick="setMode('spelling')" id="mode-spelling" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200">Spelling Fill-in-the-Blank</button>
+        <button onclick="setMode('dictation')" id="mode-dictation" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200">Audio Dictation</button>
+        <div class="ml-auto flex items-center gap-2">
+          <button onclick="useHint()" id="hintBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 border border-amber-500/50 text-amber-300 hover:bg-amber-500/30">💡 Hint (5)</button>
+          <button onclick="playCurrentAudio()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500">🔊 朗讀</button>
+        </div>
+      </div>
 
-      <!-- Mode Launcher -->
-      <section id="launcherSection" class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-extrabold text-white">Choose Your Quest Mode</h2>
-            <p class="text-xs text-slate-300">Defeat the Fire Dragon by answering accurately. Press <b>Enter</b> twice to jump straight to the next word!</p>
-          </div>
-          <div class="flex items-center gap-2 text-xs text-slate-300">
-            <span>Vocab: <b id="statVocabCount" class="text-sky-300">0</b></span>
-            <span>Idioms: <b id="statIdiomCount" class="text-amber-300">0</b></span>
+      <!-- 21-Tile Battle Track -->
+      <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3">
+        <div class="flex justify-between text-xs text-slate-400 mb-2">
+          <span>🛡️ Knight: <b id="knightPosText" class="text-sky-400">0</b></span>
+          <span id="stageStatus" class="text-amber-300 font-bold">Stage 1 • 銅3</span>
+          <span>🐉 Dragon: <b id="dragonPosText" class="text-rose-400">20</b></span>
+        </div>
+        <div id="battleTrack" class="grid gap-1" style="grid-template-columns: repeat(21, minmax(0, 1fr));"></div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-2xl min-h-[260px] flex flex-col justify-between">
+        <div>
+          <div id="zhDefBox" class="text-lg font-bold text-amber-300 mb-2"></div>
+          <div id="sentenceBox" class="text-xl md:text-2xl leading-relaxed text-slate-100 mb-5"></div>
+          <div id="interactionArea"></div>
+        </div>
+        <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-700">
+          <div id="feedbackText" class="text-sm font-bold"></div>
+          <div class="flex gap-2">
+            <button id="submitSpellingBtn" onclick="submitTypedAnswer()" class="hidden px-5 py-2 rounded-xl font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">提交</button>
+            <button id="nextBtn" onclick="nextQuestion()" class="hidden px-5 py-2 rounded-xl font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">下一題 →</button>
           </div>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button onclick="startGame('choice')" class="p-4 rounded-2xl bg-slate-800/90 hover:bg-sky-600/30 border border-slate-700 hover:border-sky-400 text-left transition group">
-            <div class="flex items-center justify-between">
-              <span class="text-2xl">📝</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Choice</span>
-            </div>
-            <h3 class="mt-2 font-bold text-white group-hover:text-sky-200">Fill-in-the-Blank Choice</h3>
-            <p class="text-xs text-slate-400 mt-1">Read the Chinese meaning & clue sentence, then pick the right word.</p>
-          </button>
-
-          <button onclick="startGame('spelling')" class="p-4 rounded-2xl bg-slate-800/90 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-400 text-left transition group">
-            <div class="flex items-center justify-between">
-              <span class="text-2xl">⌨️</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Spelling</span>
-            </div>
-            <h3 class="mt-2 font-bold text-white group-hover:text-emerald-200">Spelling Fill-in-the-Blank</h3>
-            <p class="text-xs text-slate-400 mt-1">Type the exact spelling into the letter slots from the meaning.</p>
-          </button>
-
-          <button onclick="startGame('dictation')" class="p-4 rounded-2xl bg-slate-800/90 hover:bg-purple-600/30 border border-slate-700 hover:border-purple-400 text-left transition group">
-            <div class="flex items-center justify-between">
-              <span class="text-2xl">🎧</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">Audio</span>
-            </div>
-            <h3 class="mt-2 font-bold text-white group-hover:text-purple-200">Audio Dictation</h3>
-            <p class="text-xs text-slate-400 mt-1">Listen to Google Dictionary US/UK pronunciation and spell the word.</p>
-          </button>
-
-          <button onclick="startGame('idiom')" class="p-4 rounded-2xl bg-slate-800/90 hover:bg-amber-600/30 border border-slate-700 hover:border-amber-400 text-left transition group">
-            <div class="flex items-center justify-between">
-              <span class="text-2xl">💡</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Idioms</span>
-            </div>
-            <h3 class="mt-2 font-bold text-white group-hover:text-amber-200">Idiom Fill-in-the-Blank</h3>
-            <p class="text-xs text-slate-400 mt-1">Master common English idioms with Chinese meaning & context.</p>
-          </button>
-        </div>
-      </section>
-
-      <!-- Active Game Arena -->
-      <section id="arenaSection" class="hidden space-y-4">
-        <!-- Battle Track -->
-        <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-            <span id="modeBadge" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300">Fill-in-the-Blank Choice</span>
-            <div class="flex items-center gap-3">
-              <span class="text-emerald-300">Knight 🛡️</span>
-              <span class="text-slate-400">Life Buffer: <b id="maxLifeDisplay" class="text-white">10</b></span>
-              <span class="text-rose-400">Dragon 🐉</span>
-            </div>
-            <button onclick="exitToLauncher()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200">
-              ← Menu
-            </button>
-          </div>
-
-          <!-- Track Bar -->
-          <div id="battleTrack" class="flex items-center justify-between gap-0.5 bg-slate-900/80 p-2 rounded-xl overflow-x-auto">
-            <!-- Tiles generated by JS -->
-          </div>
-          <div class="flex justify-between text-[11px] text-slate-400">
-            <span>⬅️ Knight Cliff</span>
-            <span id="trackStatusText">Hold the line! Push the Dragon off the right cliff!</span>
-            <span>Dragon Cliff ➡️</span>
-          </div>
-        </div>
-
-        <!-- Question Card -->
-        <div id="questionCard" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
-          <!-- Top Audio + Hint Row -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="playGoogleAudio(currentQuestion?.word, 'en-GB')" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-sky-600 text-white text-xs font-bold transition">
-                🇬🇧 UK
-              </button>
-              <button onclick="playGoogleAudio(currentQuestion?.word, 'en-US')" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-sky-600 text-white text-xs font-bold transition">
-                🇺🇸 US
-              </button>
-              <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none px-2 py-1 rounded-lg bg-slate-800 border border-slate-700">
-                <input id="slowModeToggle" type="checkbox" class="accent-sky-500" />
-                🐢 Slow
-              </label>
-              <span id="audioStatus" class="text-[11px] text-slate-400"></span>
-            </div>
-
-            <button id="hintBtn" onclick="useHint()" class="px-3 py-1.5 rounded-xl bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-bold transition">
-              💡 Hint (<span id="hintCount">5</span> left)
-            </button>
-          </div>
-
-          <!-- Prompt Area -->
-          <div class="space-y-3 text-center">
-            <div id="posBadgeWrap" class="flex justify-center gap-2">
-              <span id="posBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-xs font-bold"></span>
-            </div>
-
-            <div id="meaningPrompt" class="text-base sm:text-lg font-extrabold text-amber-300 leading-relaxed"></div>
-            <div id="sentencePrompt" class="text-sm sm:text-base text-slate-200 bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/70"></div>
-            <div id="hintDisplay" class="hidden text-sm font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 rounded-xl py-2 px-3 inline-block"></div>
-          </div>
-
-          <!-- Choice Options -->
-          <div id="choiceContainer" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-          <!-- Spelling / Dictation Input -->
-          <div id="spellingContainer" class="hidden space-y-4">
-            <div onclick="document.getElementById('spellInput').focus()"
-              class="relative flex flex-wrap justify-center items-center gap-1 min-h-[3.5rem] p-3 rounded-2xl bg-slate-900/50 border border-slate-700/70 cursor-text">
-              <div id="letterSlots" class="flex flex-wrap justify-center items-center gap-1 pointer-events-none"></div>
-              <input id="spellInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
-                aria-label="Type your answer directly on the blanks"
-                class="absolute inset-0 w-full h-full opacity-0 cursor-text" />
-            </div>
-            <div class="flex justify-center">
-              <button onclick="checkSpellingAnswer()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">
-                Check Answer (Enter)
-              </button>
-            </div>
-          </div>
-
-          <!-- Feedback Box -->
-          <div id="feedbackBox" class="hidden rounded-2xl p-4 space-y-3 animate-bounce-in">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div id="feedbackTitle" class="font-extrabold text-base"></div>
-              <div id="feedbackWord" class="text-sm font-bold text-white bg-slate-900/70 px-3 py-1 rounded-lg"></div>
-            </div>
-            <p id="feedbackDetail" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-            <div class="flex justify-end">
-              <button id="nextBtn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg">
-                Next Word (Enter) →
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
     <!-- WORD BANK VIEW -->
-    <main id="bankView" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex gap-2">
-            <button id="subTabVocab" onclick="switchBankSubTab('vocab')" class="px-3.5 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">
-              Vocabulary Bank
-            </button>
-            <button id="subTabIdiom" onclick="switchBankSubTab('idiom')" class="px-3.5 py-1.5 rounded-xl bg-slate-700 text-slate-300 text-xs font-bold">
-              Idioms Bank
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="enrichZhBtn" onclick="enrichAllDictionaryMeanings()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-              🔄 升級字典中文
-            </button>
-            <button onclick="exportWordBank()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-              ⬇️ Export Bank
-            </button>
-            <label class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">
-              ⬆️ Import Bank
-              <input type="file" accept=".json" onchange="importWordBank(event)" class="hidden" />
-            </label>
-          </div>
+    <section id="view-bank" class="hidden space-y-4">
+      <!-- Sub-banks Bar -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-400 font-bold">目前字庫：</span>
+          <select id="bankManagerSelect" onchange="changeActiveBank(this.value)" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-sm"></select>
+          <button onclick="toggleNewBankForm()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500">+ 建字庫</button>
         </div>
-
-        <!-- Add Single Word/Idiom -->
-        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70 space-y-3">
-          <h3 class="text-sm font-bold text-white">➕ Add New Word / Idiom</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-            <input id="newWordInput" type="text" placeholder="Word or idiom" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm" />
-            <input id="newPosInput" type="text" placeholder="POS (e.g. adj., verb)" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm" />
-            <input id="newMeaningInput" type="text" placeholder="Meaning (auto-fetched if empty)" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm" />
-            <button onclick="addSingleEntry()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">
-              Add
-            </button>
-          </div>
-          <input id="newExampleInput" type="text" placeholder="Optional example sentence" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm" />
+        <div class="flex flex-wrap gap-2">
+          <button onclick="syncFromCloudJson(true)" id="syncCloudBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500">☁️ 立即重新同步</button>
+          <button onclick="upgradeAllDefinitions()" id="upgradeBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500">🔄 升級字典中文 & 例句</button>
+          <button onclick="exportBank()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600">⬇️ Export JSON</button>
+          <label class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 cursor-pointer">
+            ⬆️ Import JSON
+            <input type="file" accept=".json" onchange="importBank(event)" class="hidden" />
+          </label>
         </div>
-
-        <!-- Smart Passage Extractor -->
-        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70 space-y-2">
-          <h3 id="extractorTitle" class="text-sm font-bold text-white">✨ Smart Passage Extractor</h3>
-          <p id="extractorDesc" class="text-xs text-slate-400">Paste an English paragraph to automatically extract useful vocabulary (duplicates, personal names, and common stop words are skipped).</p>
-          <textarea id="passageInput" rows="3" placeholder="Paste reading passage here..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-white text-sm"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="extractFromPassage()" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">
-              Extract Words
-            </button>
-          </div>
-          <div id="extractedPreviewBox" class="hidden pt-2 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-              <span id="extractedCountLabel" class="font-bold text-purple-300"></span>
-              <div class="flex gap-2">
-                <button onclick="toggleAllCandidates(true)" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white">Select All</button>
-                <button onclick="toggleAllCandidates(false)" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white">Clear All</button>
-              </div>
-            </div>
-            <div id="extractedCandidates" class="flex flex-wrap gap-2 max-h-56 overflow-y-auto p-1"></div>
-            <button onclick="confirmAddCandidates()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-              Add Selected to Bank
-            </button>
-          </div>
+        <div id="syncStatusMsg" class="w-full text-xs text-emerald-300 pt-1">⚪ 正在連接雲端即時同步...</div>
+        <div id="newBankForm" class="hidden w-full flex flex-wrap items-center gap-2 pt-2 border-t border-slate-700/70">
+          <input id="newBankNameInput" type="text" placeholder="輸入新字庫名稱（例如：Harry Potter Ch1）" onkeydown="if(event.key==='Enter') confirmCreateNewBank()" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-sm" />
+          <button onclick="confirmCreateNewBank()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500">確定建立</button>
+          <button onclick="toggleNewBankForm(false)" class="px-3 py-1.5 rounded-lg text-xs bg-slate-700 hover:bg-slate-600">取消</button>
+          <span id="newBankMsg" class="text-xs text-rose-400"></span>
         </div>
-
-        <!-- Word List -->
-        <div id="bankListContainer" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
       </div>
-    </main>
+
+      <!-- Add Single Word -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+        <h3 class="font-bold text-amber-300 mb-3">➕ 新增單詞（自動查字典原型、繁中多義解釋及例句）</h3>
+        <div class="flex flex-wrap gap-2">
+          <input id="newWordInput" type="text" placeholder="輸入英文單詞，例如 hesitate" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm" />
+          <button onclick="addSingleEntry()" id="addSingleBtn" class="px-4 py-2 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500">加入字庫</button>
+        </div>
+        <div id="addStatus" class="text-xs text-slate-400 mt-2"></div>
+      </div>
+
+      <!-- Smart Passage Extractor -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+        <h3 class="font-bold text-sky-300 mb-2">📖 Smart Passage Extractor（不設字數上限，自動過濾人名與縮寫殘留）</h3>
+        <textarea id="passageInput" rows="4" placeholder="貼上英文文章..." class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-sm mb-3"></textarea>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <button onclick="extractFromPassage()" class="px-4 py-2 rounded-xl font-bold text-xs bg-sky-600 hover:bg-sky-500">提取生字</button>
+          <button onclick="selectAllExtracted(true)" class="px-3 py-2 rounded-xl text-xs bg-slate-700 hover:bg-slate-600">Select All</button>
+          <button onclick="selectAllExtracted(false)" class="px-3 py-2 rounded-xl text-xs bg-slate-700 hover:bg-slate-600">Clear All</button>
+          <button onclick="addSelectedExtracted()" id="addSelectedBtn" class="px-4 py-2 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500">Add Selected to Bank</button>
+          <span id="extractCountText" class="text-xs text-slate-400 ml-auto"></span>
+        </div>
+        <div id="extractedPreview" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <!-- Bank Table -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 overflow-x-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-slate-200">字庫列表 (<span id="bankCount">0</span>)</h3>
+        </div>
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-400 text-xs">
+              <th class="py-2 pr-3">Word</th>
+              <th class="py-2 pr-3">繁體中文解釋（字典多義）</th>
+              <th class="py-2 pr-3">Example Sentence</th>
+              <th class="py-2 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="bankTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Idiom Bank Manager & Extractor -->
+      <div class="bg-slate-800/80 border border-purple-500/40 rounded-2xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-purple-300">🧩 Idiom 字庫管理與提取 (<span id="idiomBankCount">0</span>)</h3>
+          <span class="text-xs text-slate-400">Idiom Fill-in-the-Blank Choice 模式會直接由此字庫出題</span>
+        </div>
+
+        <!-- Add Single Idiom -->
+        <div class="flex flex-wrap gap-2">
+          <input id="newIdiomInput" type="text" placeholder="手動輸入英文 Idiom／片語，例如 break the ice" class="flex-1 min-w-[220px] bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm" />
+          <button onclick="addSingleIdiom()" id="addIdiomBtn" class="px-4 py-2 rounded-xl font-bold text-sm bg-purple-600 hover:bg-purple-500">加入 Idiom</button>
+        </div>
+        <div id="idiomAddStatus" class="text-xs text-slate-400"></div>
+
+        <!-- Extract Idioms from Passage -->
+        <div class="pt-3 border-t border-slate-700/70">
+          <p class="text-xs text-purple-200 font-bold mb-2">📖 從文章自動提取常見 Idiom（支援貼上英文文章或句子）</p>
+          <textarea id="idiomPassageInput" rows="3" placeholder="貼上含有英文 Idiom 的文章，例如：Learning English is a piece of cake if you practice..." class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-sm mb-2"></textarea>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <button onclick="extractIdiomsFromPassage()" class="px-4 py-2 rounded-xl font-bold text-xs bg-purple-600 hover:bg-purple-500">提取 Idiom</button>
+            <button onclick="addSelectedIdioms()" id="addSelectedIdiomsBtn" class="px-4 py-2 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500">Add Selected Idioms</button>
+            <span id="idiomExtractCountText" class="text-xs text-slate-400 ml-auto"></span>
+          </div>
+          <div id="extractedIdiomPreview" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto"></div>
+        </div>
+
+        <!-- Idiom Table -->
+        <div class="overflow-x-auto pt-2 border-t border-slate-700/70">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400 text-xs">
+                <th class="py-2 pr-3">Idiom</th>
+                <th class="py-2 pr-3">繁體中文解釋</th>
+                <th class="py-2 pr-3">Example Sentence</th>
+                <th class="py-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="idiomTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <!-- Stage Transition Modal -->
-  <div id="stageModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-    <div class="glass-card rounded-2xl p-6 max-w-sm w-full text-center space-y-4 animate-bounce-in">
-      <div id="modalEmoji" class="text-5xl">🏆</div>
-      <h2 id="modalTitle" class="text-xl font-black text-white">Dragon Defeated!</h2>
-      <p id="modalMessage" class="text-sm text-slate-300"></p>
-      <button onclick="closeStageModal()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
-        Continue (Enter)
-      </button>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-400/40 text-white text-xs font-bold shadow-2xl z-50"></div>
+  <!-- Hidden input for direct typing on blank slots -->
+  <input id="hiddenTypingInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+    class="fixed opacity-0 pointer-events-none" style="top:-100px; left:-100px;" />
 
   <script>
-    // ==================== DEFAULT DATA & DICTIONARIES ====================
+    // ======= CONSTANTS & FILTER LISTS =======
+    const RIVALS_RANKS = [
+      '銅3','銅2','銅1','銀3','銀2','銀1','金3','金2','金1',
+      '白金3','白金2','白金1','鑽石3','鑽石2','鑽石1','大師','宗師','王者'
+    ];
+
+    const COMMON_NAMES = new Set([
+      'mr','mrs','ms','dr','dursley','dudley','potter','potters','harry','ron','hermione',
+      'albus','dumbledore','snape','hagrid','vernon','petunia','james','lily','malfoy',
+      'neville','john','mary','tom','peter','paul','sarah','anna','lucy','david','michael',
+      'emily','emma','oliver','jack','charlie','william','henry','george','alice','kate',
+      'ben','sam','alex','chris','mike','nick','bob','joe','jane','linda','susan','helen',
+      'tuesday','monday','wednesday','thursday','friday','saturday','sunday','grunnings',
+      'privet','drive','london','england','britain'
+    ]);
+
+    const INVALID_WORD_FRAGMENTS = new Set([
+      'hadn','didn','wasn','weren','haven','hasn','couldn','wouldn','shouldn','isn','aren','don','doesn','won','ain','shan','mustn','needn','mightn'
+    ]);
+
+    const KEEP_ING_WORDS = new Set([
+      'morning','evening','building','feeling','spring','ring','king','thing','during','nothing','something','anything','everything','ceiling','wedding','meeting','painting','drawing','writing','reading','spelling','meaning','beginning','interesting','amazing','boring','exciting','surprising'
+    ]);
+
+    const NO_STRIP_S_WORDS = new Set([
+      'was','has','his','this','yes','bus','gas','plus','thus','glass','class','grass','pass','cross','less','mess','boss','loss','miss','kiss','dress','press','guess','chess','news','lens','always','perhaps','towards','across','series','species'
+    ]);
+
+    const STOP_WORDS = new Set([
+      'the','and','for','that','this','with','you','are','not','but','from','they','have','had','was','were','all','one','can','her','his','she','him','out','who','get','has','its','now','way','may','say','our','own','see','two','how','boy','did','let','put','too','use','any','off','new','old','why','try','ask','yet','got','set','run','saw','far','few','ago'
+    ]);
+
     const DEFAULT_WORDS = [
-      { word: "hesitate", pos: "verb", meaning: "猶豫；遲疑；顧慮 (pause before saying or doing something because of uncertainty)", example: "Do not hesitate to ask your teacher for help.", correct: 0, wrong: 0, streak: 0 },
-      { word: "fragile", pos: "adj.", meaning: "易碎的；脆弱的；虛弱的 (easily broken or damaged)", example: "Please handle the fragile glass vase carefully.", correct: 0, wrong: 0, streak: 0 },
-      { word: "curious", pos: "adj.", meaning: "好奇的；求知慾強的；奇特的 (eager to know or learn something)", example: "The curious puppy explored every corner of the garden.", correct: 0, wrong: 0, streak: 0 },
-      { word: "develop", pos: "verb", meaning: "發展；開發；培養；養成 (grow or cause to grow and become more advanced)", example: "Reading every day helps develop a strong vocabulary.", correct: 0, wrong: 0, streak: 0 },
-      { word: "courage", pos: "noun", meaning: "勇氣；膽量；無畏 (the ability to do something that frightens you)", example: "It takes courage to speak in front of the whole school.", correct: 0, wrong: 0, streak: 0 },
-      { word: "ancient", pos: "adj.", meaning: "古老的；古代的；年老的 (belonging to the very distant past)", example: "We saw ancient pottery at the history museum.", correct: 0, wrong: 0, streak: 0 },
-      { word: "generous", pos: "adj.", meaning: "慷慨的；大方的；寬厚的 (willing to give and share freely)", example: "She was generous enough to share her snacks with everyone.", correct: 0, wrong: 0, streak: 0 },
-      { word: "predict", pos: "verb", meaning: "預測；預言；預告 (say what will happen in the future)", example: "Meteorologists predict sunny weather for the weekend.", correct: 0, wrong: 0, streak: 0 }
+      { word: 'hesitate', zh: '猶豫；遲疑；顧慮；吞吞吐吐', sentence: 'Please do not ___ to ask for help if you feel lost.' },
+      { word: 'peculiar', zh: '奇特的；古怪的；獨特的；不尋常的', sentence: 'He noticed a ___ cat standing at the corner of the street.' },
+      { word: 'suppose', zh: '假設；猜想；認為；應該', sentence: 'I ___ we should finish our homework before dinner.' },
+      { word: 'shudder', zh: '發抖；戰慄；不寒而慄', sentence: 'She gave a ___ when the cold wind blew through the window.' },
+      { word: 'mysterious', zh: '神祕的；不可思議的；難解的', sentence: 'A ___ owl flew silently past the bedroom window.' },
+      { word: 'whisper', zh: '低語；耳語；小聲說；沙沙作響', sentence: 'They began to ___ excitedly together near the door.' }
     ];
 
     const DEFAULT_IDIOMS = [
-      { word: "break a leg", pos: "idiom", meaning: "祝你好運 (good luck)", example: "Break a leg at your piano recital tonight!", correct: 0, wrong: 0, streak: 0 },
-      { word: "piece of cake", pos: "idiom", meaning: "輕而易舉；小菜一碟 (something very easy to do)", example: "The spelling test was a piece of cake for her.", correct: 0, wrong: 0, streak: 0 },
-      { word: "under the weather", pos: "idiom", meaning: "身體不適；有點生病 (feeling slightly ill or tired)", example: "I stayed home today because I felt under the weather.", correct: 0, wrong: 0, streak: 0 },
-      { word: "once in a blue moon", pos: "idiom", meaning: "千載難逢；極少發生 (very rarely)", example: "We only eat fast food once in a blue moon.", correct: 0, wrong: 0, streak: 0 }
+      { word: 'break a leg', zh: '祝你好運（常用於演出或比賽前）', sentence: 'You have practiced so hard for the school play—go out there and ___!' },
+      { word: 'piece of cake', zh: '易如反掌；非常簡單的事', sentence: 'The math quiz was a ___ because she studied every night.' },
+      { word: 'once in a blue moon', zh: '千載難逢；非常罕見', sentence: 'We live far apart, so we only see each other ___.' },
+      { word: 'under the weather', zh: '身體不舒服；微微生病', sentence: 'Tom stayed home today because he was feeling a bit ___.' },
+      { word: 'hit the sack', zh: '上床睡覺', sentence: 'It is already midnight, so I am going to ___ now.' },
+      { word: 'bite the bullet', zh: '咬緊牙關；硬著頭皮去做', sentence: 'I hate going to the dentist, but I have to ___ and go.' },
+      { word: 'spill the beans', zh: '洩露秘密；說溜嘴', sentence: 'Do not ___ about the surprise party for Mom!' },
+      { word: 'cost an arm and a leg', zh: '非常昂貴；花費極大', sentence: 'That brand-new gaming computer would ___.' }
     ];
 
-    const STOP_WORDS = new Set([
-      "the","and","for","that","this","with","from","your","have","were","been","they","their","about","would","could","should","there","which","where","when","what","into","than","then","them","some","more","very","just","like","also","will","each","other","over","such","only","even","most","much","many","after","before","under","between","through","while","because","again","being","those","these","does","done","did","has","had","are","was","but","not","all","any","can","out","who","how","why","its","our","you","she","him","her","his"
-    ]);
+    const KNOWN_IDIOM_PATTERNS = [
+      'break a leg', 'piece of cake', 'once in a blue moon', 'under the weather',
+      'hit the sack', 'bite the bullet', 'spill the beans', 'cost an arm and a leg',
+      'break the ice', 'call it a day', 'cut corners', 'easy does it',
+      'get out of hand', 'hit the nail on the head', 'let the cat out of the bag',
+      'miss the boat', 'no pain no gain', 'on the ball', 'pull yourself together',
+      'so far so good', 'speak of the devil', 'time flies', 'wrap your head around',
+      'a blessing in disguise', 'better late than never', 'hang in there',
+      'make a long story short', 'on cloud nine', 'see eye to eye', 'actions speak louder than words'
+    ];
 
-    const COMMON_NAMES = new Set([
-      "alice","bob","charlie","david","emma","frank","grace","henry","isaac","jack","kate","lily","mary","noah","olivia","peter","rachel","sam","sarah","tom","victor","william","zoe",
-      "alex","anna","ben","brian","chloe","chris","claire","daniel","diana","edward","emily","eric","eva","felix","george","hannah","helen","jason","jenny","jessica","john","julia","kevin","laura","leo","lucas","lucy","mark","matt","michael","mike","nancy","nick","paul","ryan","sophia","steve","susan","tim","tony","wendy"
-    ]);
+    // ======= STATE =======
+    let store = JSON.parse(localStorage.getItem('vocab_quest_store_v2') || 'null') || {
+      activeBank: 'master',
+      banks: { master: [...DEFAULT_WORDS] },
+      idioms: [...DEFAULT_IDIOMS],
+      bestRankIndex: 0,
+      stats: {}
+    };
+    if (!Array.isArray(store.idioms)) store.idioms = [...DEFAULT_IDIOMS];
+    if (typeof store.bestRankIndex !== 'number') store.bestRankIndex = typeof store.rankIndex === 'number' ? store.rankIndex : 0;
+    if (!store.stats || typeof store.stats !== 'object') store.stats = {};
 
-    const IRREGULAR_LEMMAS = {
-      // Verbs
-      "was":"be","were":"be","been":"be","being":"be","am":"be","is":"be","are":"be",
-      "had":"have","has":"have","having":"have","did":"do","does":"do","done":"do",
-      "went":"go","gone":"go","going":"go","goes":"go","saw":"see","seen":"see",
-      "took":"take","taken":"take","came":"come","made":"make","got":"get","gotten":"get",
-      "gave":"give","given":"give","found":"find","thought":"think","told":"tell",
-      "became":"become","left":"leave","felt":"feel","brought":"bring","began":"begin","begun":"begin",
-      "kept":"keep","held":"hold","wrote":"write","written":"write","stood":"stand",
-      "heard":"hear","meant":"mean","met":"meet","ran":"run","paid":"pay","sat":"sit",
-      "spoke":"speak","spoken":"speak","lay":"lie","lain":"lie","led":"lead","read":"read",
-      "grew":"grow","grown":"grow","lost":"lose","fell":"fall","fallen":"fall","sent":"send",
-      "built":"build","understood":"understand","drew":"draw","drawn":"draw","broke":"break","broken":"break",
-      "spent":"spend","cut":"cut","rose":"rise","risen":"rise","drove":"drive","driven":"drive",
-      "bought":"buy","wore":"wear","worn":"wear","chose":"choose","chosen":"choose",
-      "caught":"catch","taught":"teach","knew":"know","known":"know","flew":"fly","flown":"fly",
-      "threw":"throw","thrown":"throw","shook":"shake","shaken":"shake","forgot":"forget","forgotten":"forget",
-      "stole":"steal","stolen":"steal","swam":"swim","swum":"swim","sang":"sing","sung":"sing",
-      "slept":"sleep","swept":"sweep","wept":"weep","fought":"fight","sought":"seek",
-      "said":"say","woke":"wake","woken":"wake","hid":"hide","hidden":"hide",
-      // Nouns
-      "children":"child","men":"man","women":"woman","teeth":"tooth","feet":"foot",
-      "mice":"mouse","geese":"goose","people":"person","wolves":"wolf","knives":"knife",
-      "lives":"life","leaves":"leaf","wives":"wife","halves":"half","thieves":"thief"
+    let currentRankIndex = 0;
+    let mode = 'choice';
+    let accent = 'en-US';
+    let slowMode = false;
+    let knightPos = 0;
+    let dragonPos = 20;
+    let lives = 10;
+    let maxLives = 10;
+    let hintsLeft = 5;
+    let currentWordObj = null;
+    let answered = false;
+    let typedValue = '';
+    let extractedList = [];
+    let extractedIdiomList = [];
+    const lemmaCache = new Map();
+
+    let cloudSaveFn = null;
+    let isApplyingRemoteUpdate = false;
+
+    function saveStore() {
+      localStorage.setItem('vocab_quest_store_v2', JSON.stringify(store));
+      if (cloudSaveFn && !isApplyingRemoteUpdate) {
+        cloudSaveFn(store);
+      }
+    }
+
+    window.__applyCloudBankData = function(remote) {
+      if (!remote || typeof remote !== 'object') return;
+      isApplyingRemoteUpdate = true;
+      try {
+        const localBestRank = store.bestRankIndex || 0;
+        const localStats = store.stats || {};
+
+        if (remote.banks && typeof remote.banks === 'object') {
+          store.banks = remote.banks;
+          if (remote.activeBank && store.banks[remote.activeBank]) {
+            store.activeBank = remote.activeBank;
+          }
+        }
+        if (Array.isArray(remote.idioms)) {
+          store.idioms = remote.idioms;
+        }
+
+        store.bestRankIndex = Math.max(localBestRank, remote.bestRankIndex || 0);
+        store.stats = { ...(remote.stats || {}), ...localStats };
+
+        localStorage.setItem('vocab_quest_store_v2', JSON.stringify(store));
+        renderBankSelectors();
+        renderBankTable();
+        renderIdiomTable();
+        if (!currentWordObj) nextQuestion();
+      } finally {
+        isApplyingRemoteUpdate = false;
+      }
     };
 
-    const NO_STRIP_S_WORDS = new Set([
-      "news","series","species","always","sometimes","perhaps","across","glass","class","grass","pass","dress","miss","kiss","less","boss","loss","cross","press","guess","focus","bus","plus","thus","this","gas","yes","was","has","his","its","ours","yours","theirs"
-    ]);
+    window.__setCloudSyncStatus = function(text, isError = false) {
+      const msg = document.getElementById('syncStatusMsg');
+      if (!msg) return;
+      msg.classList.remove('hidden');
+      msg.className = isError
+        ? 'w-full text-xs text-amber-300 pt-1'
+        : 'w-full text-xs text-emerald-300 pt-1';
+      msg.textContent = text;
+    };
 
-    // Contraction fragments & invalid non-words from split apostrophes (e.g. hadn't -> hadn)
-    const INVALID_WORD_FRAGMENTS = new Set([
-      "hadn","didn","wasn","weren","haven","hasn","couldn","wouldn","shouldn",
-      "mustn","needn","daren","mayn","mightn","ain","aren","isn","shan","won","don"
-    ]);
-
-    function isValidEnglishWord(word) {
-      const w = String(word || "").trim().toLowerCase();
-      if (!w) return false;
-      if (w.includes(" ")) {
-        return w.split(/\s+/).every(part => /^[a-z]+(-[a-z]+)?$/.test(part));
+    async function syncFromCloudJson(isManual = false) {
+      if (window.__forceCloudReload) {
+        await window.__forceCloudReload(isManual);
+        return true;
       }
-      if (!/^[a-z]+(-[a-z]+)?$/.test(w)) return false;
-      if (INVALID_WORD_FRAGMENTS.has(w)) return false;
-      // Reject words without vowels (except common 'y' words)
-      if (!/[aeiouy]/.test(w)) return false;
-      // Reject 3+ identical consecutive letters (e.g. zzz)
-      if (/(.)\1\1/.test(w)) return false;
+      return false;
+    }
+
+    // ======= VALIDATION & LEMMATIZATION =======
+    function isValidEnglishWord(w) {
+      if (!w || w.length < 3) return false;
+      const lower = w.toLowerCase();
+      if (!/^[a-z]+$/.test(lower)) return false;
+      if (INVALID_WORD_FRAGMENTS.has(lower)) return false;
+      if (COMMON_NAMES.has(lower)) return false;
+      if (!/[aeiouy]/.test(lower)) return false;
       return true;
     }
 
-    function lemmatizeWord(raw) {
-      let w = String(raw || "").trim().toLowerCase();
-      if (!w || w.includes(" ") || w.length <= 3) return w;
-      if (IRREGULAR_LEMMAS[w]) return IRREGULAR_LEMMAS[w];
-
-      // Plurals / 3rd-person singular
-      if (!NO_STRIP_S_WORDS.has(w) && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us") && !w.endsWith("is")) {
-        if (w.endsWith("ies") && w.length > 4) {
-          return w.slice(0, -3) + "y";
-        }
-        if (w.endsWith("ves") && w.length > 4) {
-          return w.slice(0, -3) + "f";
-        }
-        if (/(ches|shes|xes|zes|oes)$/.test(w) && w.length > 4) {
-          return w.slice(0, -2);
-        }
-        return w.slice(0, -1);
-      }
-
-      // Past tense / past participle (-ed)
-      if (w.endsWith("ed") && w.length > 4) {
-        if (w.endsWith("ied") && w.length > 4) {
-          return w.slice(0, -3) + "y";
-        }
-        const stem = w.slice(0, -2);
-        // Doubled consonant: stopped -> stop, hopped -> hop
-        if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2] && !/[aeioulsz]/.test(stem[stem.length - 1])) {
-          return stem.slice(0, -1);
-        }
-        if (stem.endsWith("v") || stem.endsWith("c") || stem.endsWith("g")) {
-          return stem + "e";
-        }
-        return stem;
-      }
-
-      // Present participle / gerund (-ing)
-      if (w.endsWith("ing") && w.length > 5) {
-        const stem = w.slice(0, -3);
-        if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2] && !/[aeioulsz]/.test(stem[stem.length - 1])) {
-          return stem.slice(0, -1);
-        }
-        if (stem.endsWith("v") || stem.endsWith("c") || stem.endsWith("g") || stem.endsWith("z")) {
-          return stem + "e";
-        }
-        return stem;
-      }
-
-      return w;
-    }
-
-    const MODE_LABELS = {
-      choice: "Fill-in-the-Blank Choice",
-      spelling: "Spelling Fill-in-the-Blank",
-      dictation: "Audio Dictation",
-      idiom: "Idiom Fill-in-the-Blank"
-    };
-
-    // ==================== APP STATE ====================
-    let vocabBank = [];
-    let idiomBank = [];
-    let stats = { stars: 0, streak: 0, stage: 1, maxLife: 10 };
-    let currentMode = "choice";
-    let currentBankSubTab = "vocab";
-    let currentQuestion = null;
-    let battlePos = 0; // 0 is center; -maxLife = knight falls; +maxLife = dragon falls
-    let answered = false;
-    let hintsLeft = 5;
-    let extractedList = [];
-    let activeAudio = null;
-
-    // ==================== STORAGE & DEDUPLICATION ====================
-    function deduplicateBank(list) {
-      const seen = new Set();
-      return list.filter(item => {
-        if (!item || !item.word) return false;
-        const key = String(item.word).trim().toLowerCase();
-        if (!key || seen.has(key)) return false;
-        seen.add(key);
-        item.word = String(item.word).trim();
-        return true;
-      });
-    }
-
-    function loadAppData() {
-      try {
-        const savedVocab = JSON.parse(localStorage.getItem("vq_vocab") || "null");
-        const savedIdioms = JSON.parse(localStorage.getItem("vq_idioms") || "null");
-        const savedStats = JSON.parse(localStorage.getItem("vq_stats") || "null");
-        vocabBank = deduplicateBank(Array.isArray(savedVocab) && savedVocab.length ? savedVocab : [...DEFAULT_WORDS]);
-        idiomBank = deduplicateBank(Array.isArray(savedIdioms) && savedIdioms.length ? savedIdioms : [...DEFAULT_IDIOMS]);
-        if (savedStats && typeof savedStats === "object") {
-          stats = { stars: 0, streak: 0, stage: 1, maxLife: 10, ...savedStats };
-        }
-      } catch (e) {
-        vocabBank = [...DEFAULT_WORDS];
-        idiomBank = [...DEFAULT_IDIOMS];
-      }
-      syncHeaderUI();
-      refreshLauncherStats();
-    }
-
-    function saveWords() {
-      vocabBank = deduplicateBank(vocabBank);
-      idiomBank = deduplicateBank(idiomBank);
-      try {
-        localStorage.setItem("vq_vocab", JSON.stringify(vocabBank));
-        localStorage.setItem("vq_idioms", JSON.stringify(idiomBank));
-      } catch (e) {}
-      refreshLauncherStats();
-    }
-
-    function saveStats() {
-      try {
-        localStorage.setItem("vq_stats", JSON.stringify(stats));
-      } catch (e) {}
-      syncHeaderUI();
-    }
-
-    function syncHeaderUI() {
-      document.getElementById("headerStars").textContent = stats.stars;
-      document.getElementById("headerStreak").textContent = stats.streak;
-      document.getElementById("headerStage").textContent = stats.stage;
-      document.getElementById("maxLifeDisplay").textContent = stats.maxLife;
-    }
-
-    function refreshLauncherStats() {
-      document.getElementById("statVocabCount").textContent = vocabBank.length;
-      document.getElementById("statIdiomCount").textContent = idiomBank.length;
-    }
-
-    // ==================== MEANING HELPERS ====================
-    function getChineseMeaning(meaning) {
-      if (!meaning) return "";
-      const str = String(meaning).trim();
-      const idx = str.indexOf("(");
-      const before = idx >= 0 ? str.slice(0, idx).trim() : str;
-      return before || str;
-    }
-
-    function getEnglishMeaning(meaning) {
-      if (!meaning) return "";
-      const match = String(meaning).match(/\(([^)]+)\)/);
-      return match ? match[1].trim() : "";
-    }
-
-    function createClozeSentence(item) {
-      if (item.example) {
-        const escaped = item.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const regex = new RegExp(`\\b${escaped}\\b`, "gi");
-        if (regex.test(item.example)) {
-          return item.example.replace(regex, "________");
-        }
-      }
-      const eng = getEnglishMeaning(item.meaning);
-      if (eng) {
-        return `Fill in the blank for the word meaning: "${eng}" → ________`;
-      }
-      return `Complete the sentence with the matching word: ________`;
-    }
-
-    // ==================== UI NAVIGATION ====================
-    function switchMainTab(tab) {
-      const playView = document.getElementById("playView");
-      const bankView = document.getElementById("bankView");
-      const tabPlayBtn = document.getElementById("tabPlayBtn");
-      const tabBankBtn = document.getElementById("tabBankBtn");
-
-      if (tab === "play") {
-        playView.classList.remove("hidden");
-        bankView.classList.add("hidden");
-        tabPlayBtn.className = "py-2.5 px-4 rounded-xl font-bold text-sm transition bg-sky-600 text-white shadow-lg";
-        tabBankBtn.className = "py-2.5 px-4 rounded-xl font-bold text-sm transition bg-slate-800 text-slate-300 hover:bg-slate-700";
-      } else {
-        playView.classList.add("hidden");
-        bankView.classList.remove("hidden");
-        tabBankBtn.className = "py-2.5 px-4 rounded-xl font-bold text-sm transition bg-sky-600 text-white shadow-lg";
-        tabPlayBtn.className = "py-2.5 px-4 rounded-xl font-bold text-sm transition bg-slate-800 text-slate-300 hover:bg-slate-700";
-        renderBankList();
-      }
-    }
-
-    function switchBankSubTab(sub) {
-      currentBankSubTab = sub;
-      const vBtn = document.getElementById("subTabVocab");
-      const iBtn = document.getElementById("subTabIdiom");
-      const previewBox = document.getElementById("extractedPreviewBox");
-      if (previewBox) previewBox.classList.add("hidden");
-
-      if (sub === "vocab") {
-        vBtn.className = "px-3.5 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold";
-        iBtn.className = "px-3.5 py-1.5 rounded-xl bg-slate-700 text-slate-300 text-xs font-bold";
-      } else {
-        iBtn.className = "px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold";
-        vBtn.className = "px-3.5 py-1.5 rounded-xl bg-slate-700 text-slate-300 text-xs font-bold";
-      }
-      renderBankList();
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.remove("hidden");
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.add("hidden"), 2600);
-    }
-
-    // ==================== GOOGLE DICTIONARY AUDIO ENGINE ====================
-    function playGoogleAudio(word, lang = "en-GB") {
-      if (!word) return;
-      const clean = String(word).trim().toLowerCase();
-      const slow = document.getElementById("slowModeToggle")?.checked;
-      const status = document.getElementById("audioStatus");
-      if (activeAudio) {
-        activeAudio.pause();
-        activeAudio = null;
-      }
-
-      const accentCode = lang === "en-US" ? "us" : "gb";
-      const label = lang === "en-US" ? "Google Audio (US)" : "Google Audio (UK)";
-      if (status) status.textContent = slow ? `${label} • Slow` : label;
-
-      const isSingleWord = !clean.includes(" ");
-      const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(clean)}`;
-
-      const playTTSFallback = () => {
-        const audio = new Audio(ttsUrl);
-        audio.playbackRate = slow ? 0.72 : 1.0;
-        activeAudio = audio;
-        audio.play().catch(() => {
-          if (status) status.textContent = "Audio unavailable";
-        });
+    function buildLemmaCandidates(raw) {
+      const w = raw.toLowerCase().replace(/[^a-z]/g, '');
+      const list = [];
+      const pushUnique = (c) => {
+        if (c && c.length >= 2 && !list.includes(c)) list.push(c);
       };
 
-      if (isSingleWord) {
-        const dictUrl = `https://ssl.gstatic.com/dictionary/static/sounds/20200429/${encodeURIComponent(clean)}--_${accentCode}_1.mp3`;
-        const audio = new Audio(dictUrl);
-        audio.playbackRate = slow ? 0.72 : 1.0;
-        activeAudio = audio;
-        audio.play().catch(playTTSFallback);
-      } else {
-        playTTSFallback();
-      }
-    }
-
-    // ==================== GAME LOGIC ====================
-    function startGame(mode) {
-      currentMode = mode;
-      const bank = mode === "idiom" ? idiomBank : vocabBank;
-      if (!bank.length) {
-        showToast("Please add words to your Word Bank first!");
-        switchMainTab("bank");
-        return;
-      }
-      battlePos = 0;
-      hintsLeft = 5;
-      document.getElementById("hintCount").textContent = hintsLeft;
-      document.getElementById("launcherSection").classList.add("hidden");
-      document.getElementById("arenaSection").classList.remove("hidden");
-      document.getElementById("modeBadge").textContent = MODE_LABELS[mode] || mode;
-      syncHeaderUI();
-      renderBattleTrack();
-      nextQuestion();
-    }
-
-    function exitToLauncher() {
-      document.getElementById("arenaSection").classList.add("hidden");
-      document.getElementById("launcherSection").classList.remove("hidden");
-    }
-
-    function renderBattleTrack() {
-      const track = document.getElementById("battleTrack");
-      track.innerHTML = "";
-      const limit = stats.maxLife;
-      for (let i = -limit; i <= limit; i++) {
-        const tile = document.createElement("div");
-        const isPos = i === battlePos;
-        let cls = "flex-1 min-w-[16px] h-7 rounded-md flex items-center justify-center text-xs transition ";
-        if (isPos) {
-          cls += "bg-sky-500 text-white tile-active scale-110 font-bold";
-          tile.textContent = "⚔️";
-        } else if (i === -limit) {
-          cls += "bg-emerald-900/70 text-emerald-300";
-          tile.textContent = "🛡️";
-        } else if (i === limit) {
-          cls += "bg-rose-900/70 text-rose-300";
-          tile.textContent = "🐉";
-        } else if (i === 0) {
-          cls += "bg-slate-600/80";
-        } else if (i < 0) {
-          cls += "bg-emerald-500/20";
-        } else {
-          cls += "bg-rose-500/20";
-        }
-        tile.className = cls;
-        track.appendChild(tile);
-      }
-    }
-
-    function nextQuestion() {
-      const bank = currentMode === "idiom" ? idiomBank : vocabBank;
-      if (!bank.length) return;
-      currentQuestion = bank[Math.floor(Math.random() * bank.length)];
-      answered = false;
-
-      document.getElementById("feedbackBox").classList.add("hidden");
-      document.getElementById("hintDisplay").classList.add("hidden");
-      document.getElementById("hintBtn").disabled = hintsLeft <= 0;
-      document.getElementById("hintCount").textContent = hintsLeft;
-      document.getElementById("audioStatus").textContent = "";
-
-      const posBadge = document.getElementById("posBadge");
-      const meaningPrompt = document.getElementById("meaningPrompt");
-      const sentencePrompt = document.getElementById("sentencePrompt");
-      const choiceContainer = document.getElementById("choiceContainer");
-      const spellingContainer = document.getElementById("spellingContainer");
-
-      posBadge.textContent = currentQuestion.pos || (currentMode === "idiom" ? "idiom" : "vocab");
-
-      if (currentMode === "dictation") {
-        meaningPrompt.textContent = "🎧 Listen carefully and spell the word!";
-        sentencePrompt.textContent = "Click UK or US above to replay the Google pronunciation.";
-        choiceContainer.classList.add("hidden");
-        spellingContainer.classList.remove("hidden");
-        setupSpellingUI(currentQuestion.word);
-        setTimeout(() => playGoogleAudio(currentQuestion.word, "en-GB"), 200);
-      } else if (currentMode === "choice" || currentMode === "idiom") {
-        meaningPrompt.textContent = getChineseMeaning(currentQuestion.meaning);
-        sentencePrompt.textContent = createClozeSentence(currentQuestion);
-        spellingContainer.classList.add("hidden");
-        choiceContainer.classList.remove("hidden");
-        renderChoiceOptions(currentQuestion, bank);
-      } else {
-        meaningPrompt.textContent = getChineseMeaning(currentQuestion.meaning);
-        sentencePrompt.textContent = createClozeSentence(currentQuestion);
-        choiceContainer.classList.add("hidden");
-        spellingContainer.classList.remove("hidden");
-        setupSpellingUI(currentQuestion.word);
-      }
-    }
-
-    function renderChoiceOptions(target, bank) {
-      const container = document.getElementById("choiceContainer");
-      container.innerHTML = "";
-      const options = [target.word];
-      const pool = bank.map(x => x.word).filter(w => w.toLowerCase() !== target.word.toLowerCase());
-      while (options.length < 4 && pool.length > 0) {
-        const idx = Math.floor(Math.random() * pool.length);
-        options.push(pool.splice(idx, 1)[0]);
-      }
-      options.sort(() => Math.random() - 0.5);
-
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = "p-3.5 rounded-xl bg-slate-800 hover:bg-sky-600/40 border border-slate-600 text-white font-bold text-sm sm:text-base transition";
-        btn.textContent = opt;
-        btn.onclick = () => checkChoiceAnswer(opt, btn);
-        container.appendChild(btn);
-      });
-    }
-
-    function setupSpellingUI(word) {
-      const input = document.getElementById("spellInput");
-      input.value = "";
-      input.disabled = false;
-      renderLetterSlots(word, "");
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function renderLetterSlots(targetWord, typed) {
-      const wrap = document.getElementById("letterSlots");
-      wrap.innerHTML = "";
-      const chars = targetWord.split("");
-      chars.forEach((ch, idx) => {
-        if (ch === " ") {
-          const sp = document.createElement("span");
-          sp.className = "slot-space";
-          wrap.appendChild(sp);
-        } else {
-          const box = document.createElement("span");
-          box.className = "slot-box";
-          box.textContent = typed[idx] || "";
-          wrap.appendChild(box);
-        }
-      });
-    }
-
-    function useHint() {
-      if (answered || !currentQuestion) return;
-      if (hintsLeft <= 0) {
-        showToast("No hints left for this stage!");
-        return;
-      }
-      hintsLeft--;
-      document.getElementById("hintCount").textContent = hintsLeft;
-      if (hintsLeft <= 0) document.getElementById("hintBtn").disabled = true;
-
-      const firstLetter = currentQuestion.word.trim().charAt(0).toUpperCase();
-      const hintEl = document.getElementById("hintDisplay");
-      if (currentMode === "dictation") {
-        hintEl.textContent = `Hint: Starts with "${firstLetter}" • Meaning: ${getChineseMeaning(currentQuestion.meaning)}`;
-      } else {
-        hintEl.textContent = `Hint: Starts with "${firstLetter}"`;
-      }
-      hintEl.classList.remove("hidden");
-    }
-
-    function checkChoiceAnswer(selected, btnEl) {
-      if (answered) return;
-      const isCorrect = selected.trim().toLowerCase() === currentQuestion.word.trim().toLowerCase();
-      document.querySelectorAll("#choiceContainer button").forEach(b => {
-        b.disabled = true;
-        if (b.textContent.trim().toLowerCase() === currentQuestion.word.trim().toLowerCase()) {
-          b.className = "p-3.5 rounded-xl bg-emerald-600 border border-emerald-400 text-white font-bold text-sm sm:text-base";
-        }
-      });
-      if (!isCorrect && btnEl) {
-        btnEl.className = "p-3.5 rounded-xl bg-rose-600 border border-rose-400 text-white font-bold text-sm sm:text-base animate-shake";
-      }
-      resolveAnswer(isCorrect);
-    }
-
-    function checkSpellingAnswer() {
-      if (answered) return;
-      const input = document.getElementById("spellInput");
-      const val = input.value.trim().toLowerCase();
-      if (!val) return;
-      input.disabled = true;
-      const isCorrect = val === currentQuestion.word.trim().toLowerCase();
-      renderLetterSlots(currentQuestion.word, currentQuestion.word);
-      resolveAnswer(isCorrect);
-    }
-
-    function resolveAnswer(isCorrect) {
-      answered = true;
-      const box = document.getElementById("feedbackBox");
-      const title = document.getElementById("feedbackTitle");
-      const wordEl = document.getElementById("feedbackWord");
-      const detail = document.getElementById("feedbackDetail");
-
-      if (isCorrect) {
-        currentQuestion.correct = (currentQuestion.correct || 0) + 1;
-        stats.stars += 1;
-        stats.streak += 1;
-        battlePos += 1;
-        box.className = "rounded-2xl p-4 space-y-3 bg-emerald-500/20 border border-emerald-400/40 animate-bounce-in";
-        title.textContent = "✅ Correct! Knight pushes forward!";
-        title.className = "font-extrabold text-base text-emerald-300";
-      } else {
-        currentQuestion.wrong = (currentQuestion.wrong || 0) + 1;
-        stats.streak = 0;
-        battlePos -= 1;
-        box.className = "rounded-2xl p-4 space-y-3 bg-rose-500/20 border border-rose-400/40 animate-bounce-in";
-        title.textContent = "❌ Oops! Dragon pushes back!";
-        title.className = "font-extrabold text-base text-rose-300";
+      if (KEEP_ING_WORDS.has(w)) {
+        pushUnique(w);
+        return list;
       }
 
-      wordEl.textContent = `${currentQuestion.word} (${currentQuestion.pos || ""})`;
-      detail.textContent = `${currentQuestion.meaning}${currentQuestion.example ? " — " + currentQuestion.example : ""}`;
-      box.classList.remove("hidden");
-
-      saveWords();
-      saveStats();
-      renderBattleTrack();
-
-      // Auto-play Google Dictionary pronunciation after answering
-      setTimeout(() => {
-        playGoogleAudio(currentQuestion.word, "en-GB");
-      }, 250);
-
-      if (battlePos >= stats.maxLife) {
-        openStageModal(true);
-      } else if (battlePos <= -stats.maxLife) {
-        openStageModal(false);
+      if (w.endsWith('ied') && w.length > 4) pushUnique(w.slice(0, -3) + 'y');
+      if (w.endsWith('ed') && w.length > 3) {
+        pushUnique(w.slice(0, -1));
+        const stem = w.slice(0, -2);
+        if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) pushUnique(stem.slice(0, -1));
+        pushUnique(stem);
       }
-    }
 
-    function openStageModal(victory) {
-      const modal = document.getElementById("stageModal");
-      const emoji = document.getElementById("modalEmoji");
-      const title = document.getElementById("modalTitle");
-      const msg = document.getElementById("modalMessage");
-
-      if (victory) {
-        stats.stage += 1;
-        stats.maxLife = Math.max(4, stats.maxLife - 2);
-        emoji.textContent = "🏆";
-        title.textContent = `Dragon Defeated! Stage ${stats.stage}`;
-        msg.textContent = `Awesome job! Life Buffer decreased to ${stats.maxLife} for a tougher challenge!`;
-      } else {
-        emoji.textContent = "🛡️";
-        title.textContent = "Defeat — Try Again!";
-        msg.textContent = "The Fire Dragon pushed you back. Resetting to the center of the bridge!";
+      if (w.endsWith('ing') && w.length > 4) {
+        const stem = w.slice(0, -3);
+        pushUnique(stem + 'e');
+        if (stem.length >= 3 && stem[stem.length - 1] === stem[stem.length - 2]) pushUnique(stem.slice(0, -1));
+        pushUnique(stem);
       }
-      battlePos = 0;
-      hintsLeft = 5;
-      saveStats();
-      renderBattleTrack();
-      modal.classList.remove("hidden");
+
+      if (w.endsWith('ies') && w.length > 4) pushUnique(w.slice(0, -3) + 'y');
+      else if (w.endsWith('es') && w.length > 4 && !NO_STRIP_S_WORDS.has(w)) {
+        pushUnique(w.slice(0, -1));
+        pushUnique(w.slice(0, -2));
+      } else if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3 && !NO_STRIP_S_WORDS.has(w)) {
+        pushUnique(w.slice(0, -1));
+      }
+
+      pushUnique(w);
+      return list;
     }
 
-    function closeStageModal() {
-      document.getElementById("stageModal").classList.add("hidden");
-      nextQuestion();
-    }
-
-    // ==================== WORD BANK & DICTIONARY API ====================
-    async function fetchTraditionalChinese(word) {
+    async function fetchDictionaryEntry(word) {
       try {
-        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&dt=bd&q=${encodeURIComponent(word)}`);
-        if (!res.ok) return "";
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (!res.ok) return null;
         const data = await res.json();
-        const terms = [];
-        const addTerm = (t) => {
-          if (!t) return;
-          const clean = String(t).trim();
-          if (clean && !terms.includes(clean)) terms.push(clean);
-        };
-        if (data?.[0]?.[0]?.[0]) addTerm(data[0][0][0]);
-        if (Array.isArray(data?.[1])) {
-          for (const entry of data[1]) {
-            const list = entry?.[1];
-            if (Array.isArray(list)) {
-              for (const t of list.slice(0, 3)) {
-                addTerm(t);
-                if (terms.length >= 4) break;
+        return Array.isArray(data) && data.length > 0 ? data[0] : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function resolveLemmaViaDictionary(rawWord) {
+      const w = rawWord.toLowerCase().trim();
+      if (!isValidEnglishWord(w)) return null;
+      if (lemmaCache.has(w)) return lemmaCache.get(w);
+
+      const candidates = buildLemmaCandidates(w);
+      for (const cand of candidates) {
+        if (!isValidEnglishWord(cand)) continue;
+        const entry = await fetchDictionaryEntry(cand);
+        if (entry) {
+          const result = { word: cand, entry };
+          lemmaCache.set(w, result);
+          return result;
+        }
+      }
+      lemmaCache.set(w, null);
+      return null;
+    }
+
+    async function fetchTraditionalChinese(word) {
+      const meanings = [];
+      const addMeaning = (raw) => {
+        const t = (raw || '').trim();
+        if (!t || t.toLowerCase() === word.toLowerCase()) return;
+        if (!meanings.includes(t)) meanings.push(t);
+      };
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&dt=bd&q=${encodeURIComponent(word)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data[0]) && data[0][0] && data[0][0][0]) addMeaning(data[0][0][0]);
+          if (Array.isArray(data[1])) {
+            for (const group of data[1]) {
+              if (Array.isArray(group[1])) {
+                for (const term of group[1]) {
+                  if (term && term.length >= 2) addMeaning(term);
+                  if (meanings.length >= 4) break;
+                }
               }
+              if (meanings.length >= 4) break;
             }
-            if (terms.length >= 4) break;
           }
         }
-        return terms.join("；");
-      } catch (e) {
-        return "";
+      } catch (e) {}
+
+      if (meanings.length === 0) {
+        try {
+          const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-TW`;
+          const res = await fetch(mmUrl);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.responseData && data.responseData.translatedText) {
+              const mainText = data.responseData.translatedText.trim();
+              if (mainText && mainText.toLowerCase() !== word.toLowerCase()) meanings.push(mainText);
+            }
+            if (Array.isArray(data.matches)) {
+              for (const m of data.matches) {
+                const t = (m.translation || '').trim();
+                if (t && t.length <= 16 && t.toLowerCase() !== word.toLowerCase() && !meanings.includes(t)) {
+                  meanings.push(t);
+                  if (meanings.length >= 4) break;
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      return meanings.length > 0 ? meanings.join('；') : '';
+    }
+
+    function extractMeaningfulSentence(word, dictEntry) {
+      const regex = new RegExp(`\\b${word}[a-z]*\\b`, 'i');
+      if (dictEntry && Array.isArray(dictEntry.meanings)) {
+        for (const m of dictEntry.meanings) {
+          for (const d of (m.definitions || [])) {
+            if (d.example && d.example.length >= 18 && d.example.length <= 130 && regex.test(d.example)) {
+              return d.example.replace(regex, '___');
+            }
+          }
+        }
+        for (const m of dictEntry.meanings) {
+          for (const d of (m.definitions || [])) {
+            if (d.definition && d.definition.length >= 15) {
+              return `Meaning: ${d.definition} (Word: ___)`;
+            }
+          }
+        }
+      }
+      return `Please read the clues and fill in the missing word: ___`;
+    }
+
+    // ======= AUDIO =======
+    function playAudio(word) {
+      if (!word) return;
+      const lang = accent;
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(word)}`;
+      const audio = new Audio(url);
+      audio.playbackRate = slowMode ? 0.72 : 1.0;
+      audio.play().catch(() => {
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(word);
+          u.lang = lang;
+          u.rate = slowMode ? 0.7 : 0.95;
+          speechSynthesis.speak(u);
+        }
+      });
+    }
+
+    function playCurrentAudio() {
+      if (currentWordObj) playAudio(currentWordObj.word);
+    }
+
+    function toggleAccent() {
+      accent = accent === 'en-US' ? 'en-GB' : 'en-US';
+      document.getElementById('accentBtn').textContent = accent === 'en-US' ? '🇺🇸 US' : '🇬🇧 UK';
+    }
+
+    function toggleSlow() {
+      slowMode = !slowMode;
+      document.getElementById('slowBtn').textContent = slowMode ? '🐢 Slow' : '🐢 Normal';
+    }
+
+    // ======= BANK MANAGEMENT =======
+    function renderBankSelectors() {
+      const names = Object.keys(store.banks);
+      const html = names.map(n => `<option value="${n}" ${n === store.activeBank ? 'selected' : ''}>${n === 'master' ? '總字庫 (Master)' : n}</option>`).join('');
+      document.getElementById('activeBankSelect').innerHTML = html;
+      document.getElementById('bankManagerSelect').innerHTML = html;
+    }
+
+    function changeActiveBank(name) {
+      if (!store.banks[name]) return;
+      store.activeBank = name;
+      saveStore();
+      renderBankSelectors();
+      renderBankTable();
+      nextQuestion();
+    }
+
+    function toggleNewBankForm(forceState) {
+      const form = document.getElementById('newBankForm');
+      const msg = document.getElementById('newBankMsg');
+      const input = document.getElementById('newBankNameInput');
+      const show = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+      form.classList.toggle('hidden', !show);
+      msg.textContent = '';
+      if (show) {
+        input.value = '';
+        input.focus();
       }
     }
 
-    async function enrichAllDictionaryMeanings() {
-      const btn = document.getElementById("enrichZhBtn");
-      const list = currentBankSubTab === "idiom" ? idiomBank : vocabBank;
-      if (!list.length) return;
-      btn.disabled = true;
-      const originalText = btn.textContent;
-      let updated = 0;
+    function confirmCreateNewBank() {
+      const input = document.getElementById('newBankNameInput');
+      const msg = document.getElementById('newBankMsg');
+      const key = (input.value || '').trim();
+      if (!key) { msg.textContent = '請先輸入字庫名稱'; return; }
+      if (store.banks[key]) { msg.textContent = '已有相同名稱的字庫'; return; }
+      store.banks[key] = [];
+      store.activeBank = key;
+      saveStore();
+      renderBankSelectors();
+      renderBankTable();
+      toggleNewBankForm(false);
+    }
 
-      for (let i = 0; i < list.length; i++) {
-        const item = list[i];
-        btn.textContent = `更新中 (${i + 1}/${list.length})...`;
-        const zhDict = await fetchTraditionalChinese(item.word);
-        if (zhDict) {
-          const engPart = getEnglishMeaning(item.meaning);
-          item.meaning = engPart ? `${zhDict} (${engPart})` : zhDict;
-          updated++;
-        }
-      }
-      saveWords();
-      renderBankList();
-      btn.disabled = false;
-      btn.textContent = originalText;
-      showToast(`已升級 ${updated} 個字詞的多項字典中文字義！`);
+    function upsertToBank(bankName, item) {
+      if (!store.banks[bankName]) store.banks[bankName] = [];
+      const exists = store.banks[bankName].some(x => x.word.toLowerCase() === item.word.toLowerCase());
+      if (!exists) store.banks[bankName].unshift(item);
+    }
+
+    async function addWordPipeline(rawWord) {
+      const resolved = await resolveLemmaViaDictionary(rawWord);
+      if (!resolved) return null;
+      const { word, entry } = resolved;
+      const zh = (await fetchTraditionalChinese(word)) || '（暫無中文解釋）';
+      const sentence = extractMeaningfulSentence(word, entry);
+      const item = { word, zh, sentence };
+
+      upsertToBank('master', item);
+      if (store.activeBank !== 'master') upsertToBank(store.activeBank, item);
+      saveStore();
+      return item;
     }
 
     async function addSingleEntry() {
-      let word = document.getElementById("newWordInput").value.trim();
-      let pos = document.getElementById("newPosInput").value.trim();
-      let meaning = document.getElementById("newMeaningInput").value.trim();
-      const example = document.getElementById("newExampleInput").value.trim();
-      if (!word) return;
-
-      if (currentBankSubTab === "vocab") {
-        word = lemmatizeWord(word);
-        if (!isValidEnglishWord(word)) {
-          showToast(`"${word}" does not look like a valid English word and was skipped.`);
-          return;
-        }
-        if (COMMON_NAMES.has(word.toLowerCase())) {
-          showToast(`"${word}" looks like a personal name and was skipped.`);
-          return;
-        }
-      }
-
-      const list = currentBankSubTab === "idiom" ? idiomBank : vocabBank;
-      if (list.some(x => x.word.toLowerCase() === word.toLowerCase())) {
-        showToast(`"${word}" already exists in the bank!`);
+      const input = document.getElementById('newWordInput');
+      const status = document.getElementById('addStatus');
+      const raw = input.value.trim();
+      if (!raw) return;
+      status.textContent = '查詢字典原型、繁體中文解釋與例句中...';
+      const item = await addWordPipeline(raw);
+      if (!item) {
+        status.textContent = `❌「${raw}」不是有效的字典單詞或屬於過濾人名／縮寫。`;
         return;
       }
-
-      if (!meaning) {
-        const zh = await fetchTraditionalChinese(word);
-        meaning = zh || `Meaning of ${word}`;
-      }
-      if (!pos) pos = currentBankSubTab === "idiom" ? "idiom" : "vocab";
-
-      list.unshift({ word, pos, meaning, example, correct: 0, wrong: 0, streak: 0 });
-      saveWords();
-      renderBankList();
-      document.getElementById("newWordInput").value = "";
-      document.getElementById("newPosInput").value = "";
-      document.getElementById("newMeaningInput").value = "";
-      document.getElementById("newExampleInput").value = "";
-      showToast(`Added "${word}"!`);
+      input.value = '';
+      status.textContent = `✅ 已加入：${item.word}（${item.zh}）`;
+      renderBankTable();
     }
 
     function extractFromPassage() {
-      const text = document.getElementById("passageInput").value || "";
-      const rawMatches = text.match(/[a-zA-Z]{4,}/g) || [];
-      const existing = new Set(vocabBank.map(x => x.word.toLowerCase()));
-      const unique = [];
-      rawMatches.forEach(w => {
-        const base = lemmatizeWord(w);
-        if (base.length < 3 || !isValidEnglishWord(base) || STOP_WORDS.has(base) || COMMON_NAMES.has(base) || existing.has(base) || unique.includes(base)) return;
-        unique.push(base);
-      });
-      extractedList = unique;
-      const countLabel = document.getElementById("extractedCountLabel");
-      if (countLabel) countLabel.textContent = `Found ${extractedList.length} new word(s)`;
-      const wrap = document.getElementById("extractedCandidates");
-      wrap.innerHTML = "";
-      extractedList.forEach(w => {
-        const label = document.createElement("label");
-        label.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs text-white cursor-pointer";
-        label.innerHTML = `<input type="checkbox" checked value="${w}" class="accent-emerald-500" /> ${w}`;
-        wrap.appendChild(label);
-      });
-      document.getElementById("extractedPreviewBox").classList.toggle("hidden", extractedList.length === 0);
-      if (!extractedList.length) showToast("No new words found in the passage.");
-    }
-
-    function toggleAllCandidates(checked) {
-      document.querySelectorAll("#extractedCandidates input[type='checkbox']").forEach(cb => {
-        cb.checked = checked;
-      });
-    }
-
-    async function confirmAddCandidates() {
-      const checked = Array.from(document.querySelectorAll("#extractedCandidates input:checked")).map(i => i.value);
-      if (!checked.length) return;
-      for (const w of checked) {
-        if (!vocabBank.some(x => x.word.toLowerCase() === w.toLowerCase())) {
-          const zh = await fetchTraditionalChinese(w);
-          vocabBank.push({
-            word: w,
-            pos: "vocab",
-            meaning: zh || `Meaning of ${w}`,
-            example: "",
-            correct: 0,
-            wrong: 0,
-            streak: 0
-          });
-        }
+      const text = document.getElementById('passageInput').value || '';
+      const rawTokens = text.match(/[A-Za-z]+/g) || [];
+      const seen = new Set();
+      extractedList = [];
+      for (const tok of rawTokens) {
+        const lower = tok.toLowerCase();
+        if (STOP_WORDS.has(lower)) continue;
+        if (!isValidEnglishWord(lower)) continue;
+        if (seen.has(lower)) continue;
+        seen.add(lower);
+        extractedList.push({ word: lower, selected: true });
       }
-      saveWords();
-      renderBankList();
-      document.getElementById("extractedPreviewBox").classList.add("hidden");
-      showToast(`Added ${checked.length} words to Word Bank!`);
+      renderExtractedPreview();
     }
 
-    function renderBankList() {
-      const container = document.getElementById("bankListContainer");
-      const list = currentBankSubTab === "idiom" ? idiomBank : vocabBank;
-      container.innerHTML = "";
-      list.forEach((item, idx) => {
-        const row = document.createElement("div");
-        row.className = "flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700";
-        row.innerHTML = `
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-white text-sm">${item.word}</span>
-              <span class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${item.pos || ""}</span>
-            </div>
-            <p class="text-xs text-slate-300 truncate">${item.meaning || ""}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="playGoogleAudio('${item.word.replace(/'/g, "\\'")}', 'en-GB')" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-sky-600 text-xs">🇬🇧</button>
-            <button onclick="deleteBankItem(${idx})" class="px-2 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-xs">🗑</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
+    function renderExtractedPreview() {
+      const box = document.getElementById('extractedPreview');
+      document.getElementById('extractCountText').textContent = `總共找到 ${extractedList.length} 個候選字`;
+      box.innerHTML = extractedList.map((item, idx) => `
+        <button onclick="toggleExtract(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${item.selected ? 'bg-sky-500/20 border-sky-400 text-sky-200' : 'bg-slate-900 border-slate-700 text-slate-500'}">
+          ${item.word}
+        </button>
+      `).join('');
     }
 
-    function deleteBankItem(idx) {
-      const list = currentBankSubTab === "idiom" ? idiomBank : vocabBank;
-      list.splice(idx, 1);
-      saveWords();
-      renderBankList();
+    function toggleExtract(idx) {
+      extractedList[idx].selected = !extractedList[idx].selected;
+      renderExtractedPreview();
     }
 
-    function exportWordBank() {
-      const payload = { vocabBank, idiomBank };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "vocab-quest-bank.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Word Bank exported!");
+    function selectAllExtracted(val) {
+      extractedList.forEach(x => x.selected = val);
+      renderExtractedPreview();
     }
 
-    function importWordBank(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (Array.isArray(data.vocabBank)) vocabBank = deduplicateBank([...data.vocabBank, ...vocabBank]);
-          if (Array.isArray(data.idiomBank)) idiomBank = deduplicateBank([...data.idiomBank, ...idiomBank]);
-          saveWords();
-          renderBankList();
-          showToast("Word Bank imported & deduplicated!");
-        } catch (err) {
-          showToast("Invalid JSON file.");
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    // ==================== KEYBOARD & INITIALIZATION ====================
-    document.getElementById("spellInput").addEventListener("input", (e) => {
-      if (currentQuestion) renderLetterSlots(currentQuestion.word, e.target.value);
-    });
-
-    document.getElementById("spellInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.stopPropagation();
-        if (!answered) checkSpellingAnswer();
-        else nextQuestion();
+    async function addSelectedExtracted() {
+      const btn = document.getElementById('addSelectedBtn');
+      const selected = extractedList.filter(x => x.selected);
+      if (selected.length === 0) return;
+      btn.disabled = true;
+      let added = 0;
+      for (let i = 0; i < selected.length; i++) {
+        btn.textContent = `加入中 (${i + 1}/${selected.length})...`;
+        const res = await addWordPipeline(selected[i].word);
+        if (res) added++;
       }
-    });
+      btn.disabled = false;
+      btn.textContent = 'Add Selected to Bank';
+      document.getElementById('extractCountText').textContent = `完成！成功驗證並加入 ${added} 個單詞`;
+      renderBankTable();
+    }
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      const modal = document.getElementById("stageModal");
-      if (!modal.classList.contains("hidden")) {
-        closeStageModal();
+    async function upgradeAllDefinitions() {
+      const btn = document.getElementById('upgradeBtn');
+      const list = store.banks[store.activeBank] || [];
+      btn.disabled = true;
+      for (let i = 0; i < list.length; i++) {
+        btn.textContent = `升級中 (${i + 1}/${list.length})...`;
+        const item = list[i];
+        const zh = await fetchTraditionalChinese(item.word);
+        if (zh) item.zh = zh;
+        const entry = await fetchDictionaryEntry(item.word);
+        if (entry) item.sentence = extractMeaningfulSentence(item.word, entry);
+      }
+      saveStore();
+      btn.disabled = false;
+      btn.textContent = '🔄 升級字典中文 & 例句';
+      renderBankTable();
+    }
+
+    function deleteWord(word) {
+      store.banks[store.activeBank] = (store.banks[store.activeBank] || []).filter(x => x.word !== word);
+      saveStore();
+      renderBankTable();
+    }
+
+    function renderBankTable() {
+      const list = store.banks[store.activeBank] || [];
+      document.getElementById('bankCount').textContent = list.length;
+      const body = document.getElementById('bankTableBody');
+      body.innerHTML = list.map(item => `
+        <tr class="border-b border-slate-700/60 hover:bg-slate-700/20">
+          <td class="py-2 pr-3 font-bold text-sky-300">${item.word}</td>
+          <td class="py-2 pr-3 text-amber-200">${item.zh || ''}</td>
+          <td class="py-2 pr-3 text-slate-300 text-xs">${item.sentence || ''}</td>
+          <td class="py-2 text-right">
+            <button onclick="playAudio('${item.word}')" class="text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 mr-1">🔊</button>
+            <button onclick="deleteWord('${item.word}')" class="text-xs px-2 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200">刪除</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ======= IDIOM BANK MANAGEMENT & EXTRACTOR =======
+    function renderIdiomTable() {
+      const list = store.idioms || [];
+      document.getElementById('idiomBankCount').textContent = list.length;
+      const body = document.getElementById('idiomTableBody');
+      body.innerHTML = list.map(item => {
+        const safeWord = item.word.replace(/'/g, "\\'");
+        return `
+        <tr class="border-b border-slate-700/60 hover:bg-slate-700/20">
+          <td class="py-2 pr-3 font-bold text-purple-300">${item.word}</td>
+          <td class="py-2 pr-3 text-amber-200">${item.zh || ''}</td>
+          <td class="py-2 pr-3 text-slate-300 text-xs">${item.sentence || ''}</td>
+          <td class="py-2 text-right whitespace-nowrap">
+            <button onclick="playAudio('${safeWord}')" class="text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 mr-1">🔊</button>
+            <button onclick="deleteIdiom('${safeWord}')" class="text-xs px-2 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200">刪除</button>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    function deleteIdiom(idiomText) {
+      store.idioms = (store.idioms || []).filter(x => x.word.toLowerCase() !== idiomText.toLowerCase());
+      saveStore();
+      renderIdiomTable();
+    }
+
+    async function addIdiomPipeline(rawIdiom, sourceSentence = '', customZh = '') {
+      const clean = (rawIdiom || '').trim().replace(/\s+/g, ' ');
+      if (!clean || clean.split(' ').length < 2) return null;
+      if (!Array.isArray(store.idioms)) store.idioms = [];
+      if (store.idioms.some(x => x.word.toLowerCase() === clean.toLowerCase())) return null;
+
+      const defaultItem = DEFAULT_IDIOMS.find(d => d.word.toLowerCase() === clean.toLowerCase());
+      const zh = (customZh && customZh.trim())
+        ? customZh.trim()
+        : (defaultItem ? defaultItem.zh : ((await fetchTraditionalChinese(clean)) || '（暫無中文解釋）'));
+
+      let sentence = '';
+      if (defaultItem) sentence = defaultItem.sentence;
+      else if (sourceSentence) {
+        const re = new RegExp(clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        sentence = re.test(sourceSentence) ? sourceSentence.replace(re, '___') : `Please choose the idiom that best fits: ___`;
+      } else {
+        sentence = `Please choose the idiom that matches "${zh}": ___`;
+      }
+
+      const item = { word: clean, zh, sentence };
+      store.idioms.unshift(item);
+      saveStore();
+      return item;
+    }
+
+    async function addSingleIdiom() {
+      const input = document.getElementById('newIdiomInput');
+      const status = document.getElementById('idiomAddStatus');
+      const raw = input.value.trim();
+      if (!raw) return;
+      status.textContent = '查詢 Idiom 繁體中文解釋中...';
+      const item = await addIdiomPipeline(raw);
+      if (!item) {
+        status.textContent = `⚠️「${raw}」已在 Idiom 字庫中，或少於兩個單詞。`;
         return;
       }
-      const arena = document.getElementById("arenaSection");
-      if (!arena.classList.contains("hidden") && answered) {
-        nextQuestion();
+      input.value = '';
+      status.textContent = `✅ 已加入 Idiom：${item.word}（${item.zh}）`;
+      renderIdiomTable();
+    }
+
+    function extractIdiomsFromPassage() {
+      const text = document.getElementById('idiomPassageInput').value || '';
+      const existingSet = new Set((store.idioms || []).map(x => x.word.toLowerCase()));
+      const seen = new Set();
+      extractedIdiomList = [];
+
+      const lines = text.split(/\r?\n/);
+      for (const rawLine of lines) {
+        let line = rawLine.trim();
+        if (!line) continue;
+        line = line.replace(/^(?:\d+\s*[.、)\]]\s*|[-*•]\s*)/, '').trim();
+        if (/^[\u4e00-\u9fff]/.test(line)) continue;
+        const match = line.match(/^([A-Za-z][A-Za-z0-9\s'"’.,?!\/\-]*?)\s*(?:—|–|\s-\s|：|:)\s*(.+)$/);
+        if (match) {
+          const engPart = match[1].trim().replace(/\s+/g, ' ');
+          const zhPart = match[2].trim();
+          const lowerEng = engPart.toLowerCase();
+          if (engPart.split(' ').length >= 2 && !seen.has(lowerEng)) {
+            seen.add(lowerEng);
+            extractedIdiomList.push({ word: engPart, zh: zhPart, sentence: '', selected: !existingSet.has(lowerEng) });
+          }
+        }
+      }
+
+      if (extractedIdiomList.length === 0) {
+        const lowerText = text.toLowerCase();
+        const sentences = text.split(/(?<=[.!?])\s+/);
+        for (const idiom of KNOWN_IDIOM_PATTERNS) {
+          if (lowerText.includes(idiom) && !seen.has(idiom)) {
+            seen.add(idiom);
+            const matchedSent = sentences.find(s => s.toLowerCase().includes(idiom)) || '';
+            extractedIdiomList.push({ word: idiom, zh: '', sentence: matchedSent.trim(), selected: !existingSet.has(idiom) });
+          }
+        }
+      }
+
+      renderExtractedIdiomPreview();
+    }
+
+    function renderExtractedIdiomPreview() {
+      const box = document.getElementById('extractedIdiomPreview');
+      document.getElementById('idiomExtractCountText').textContent = extractedIdiomList.length > 0
+        ? `找到 ${extractedIdiomList.length} 個 Idiom`
+        : '文章中未偵測到常見 Idiom，你也可以在上方手動輸入或貼上「英文 — 中文」清單';
+      box.innerHTML = extractedIdiomList.map((item, idx) => `
+        <button onclick="toggleExtractIdiom(${idx})" title="${(item.zh || '').replace(/"/g, '&quot;')}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${item.selected ? 'bg-purple-500/20 border-purple-400 text-purple-200' : 'bg-slate-900 border-slate-700 text-slate-500'}">
+          ${item.word}
+        </button>
+      `).join('');
+    }
+
+    function toggleExtractIdiom(idx) {
+      extractedIdiomList[idx].selected = !extractedIdiomList[idx].selected;
+      renderExtractedIdiomPreview();
+    }
+
+    async function addSelectedIdioms() {
+      const btn = document.getElementById('addSelectedIdiomsBtn');
+      const selected = extractedIdiomList.filter(x => x.selected);
+      if (selected.length === 0) return;
+      btn.disabled = true;
+      let added = 0;
+      for (let i = 0; i < selected.length; i++) {
+        btn.textContent = `加入中 (${i + 1}/${selected.length})...`;
+        const res = await addIdiomPipeline(selected[i].word, selected[i].sentence, selected[i].zh);
+        if (res) added++;
+      }
+      btn.disabled = false;
+      btn.textContent = 'Add Selected Idioms';
+      document.getElementById('idiomExtractCountText').textContent = `完成！成功加入 ${added} 個新 Idiom`;
+      renderIdiomTable();
+    }
+
+    function exportBank() {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vocab-quest-bank.json';
+      a.click();
+    }
+
+    function importBank(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.banks) store = parsed;
+          else if (Array.isArray(parsed)) store.banks.master = parsed;
+          saveStore();
+          renderBankSelectors();
+          renderBankTable();
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    }
+
+    // ======= GAME ENGINE =======
+    function detectWordForm(word, sentence) {
+      const w = (word || '').toLowerCase().trim();
+      const s = (sentence || '').toLowerCase();
+      const irregularPast = new Set([
+        'went','saw','took','came','made','got','gave','found','thought','told',
+        'became','left','felt','brought','began','kept','held','wrote','stood',
+        'heard','let','meant','set','met','ran','paid','sat','spoke','lay','led',
+        'read','grew','lost','fell','sent','built','understood','drew','broke',
+        'spent','cut','rose','drove','bought','wore','chose'
+      ]);
+      const irregularPP = new Set([
+        'gone','seen','taken','given','found','thought','told','become','known',
+        'written','spoken','broken','chosen','driven','eaten','fallen','forgotten',
+        'frozen','hidden','ridden','risen','shaken','stolen','thrown','worn','done','been'
+      ]);
+      const hasAuxBeforeBlank = /\b(have|has|had|been|was|were|is|are|be)\s+(?:not\s+|never\s+|already\s+|just\s+|always\s+)?___/.test(s);
+      if (irregularPP.has(w)) return '過去分詞 (Past Participle)';
+      if (w.endsWith('ed') && w.length > 3) return hasAuxBeforeBlank ? '過去分詞 (Past Participle)' : '過去式 (Past)';
+      if (irregularPast.has(w)) return hasAuxBeforeBlank ? '過去分詞 (Past Participle)' : '過去式 (Past)';
+      return '原形 (Base)';
+    }
+
+    function switchTab(tab) {
+      document.getElementById('view-game').classList.toggle('hidden', tab !== 'game');
+      document.getElementById('view-bank').classList.toggle('hidden', tab !== 'bank');
+      document.getElementById('tab-game').className = tab === 'game' ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900' : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
+      document.getElementById('tab-bank').className = tab === 'bank' ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900' : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
+    }
+
+    function setMode(m) {
+      mode = m;
+      ['choice', 'idiom', 'spelling', 'dictation'].forEach(k => {
+        const el = document.getElementById(`mode-${k}`);
+        if (el) {
+          el.className = k === m
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200';
+        }
+      });
+      nextQuestion();
+    }
+
+    function updateHUD() {
+      const rank = RIVALS_RANKS[Math.min(currentRankIndex, RIVALS_RANKS.length - 1)];
+      const bestRank = RIVALS_RANKS[Math.min(store.bestRankIndex || 0, RIVALS_RANKS.length - 1)];
+      document.getElementById('rankBadge').textContent = `段位：${rank}`;
+      document.getElementById('bestRankBadge').textContent = `🏆 最高：${bestRank}`;
+      document.getElementById('livesBadge').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, maxLives - lives));
+      document.getElementById('knightPosText').textContent = knightPos;
+      document.getElementById('dragonPosText').textContent = dragonPos;
+      document.getElementById('stageStatus').textContent = `Rivals • ${rank}`;
+      document.getElementById('hintBtn').textContent = `💡 Hint (${hintsLeft})`;
+
+      const track = document.getElementById('battleTrack');
+      let html = '';
+      for (let i = 0; i < 21; i++) {
+        if (i === knightPos && i === dragonPos) html += `<div class="track-tile both">⚔️</div>`;
+        else if (i === knightPos) html += `<div class="track-tile knight">🛡️</div>`;
+        else if (i === dragonPos) html += `<div class="track-tile dragon">🐉</div>`;
+        else html += `<div class="track-tile">${i}</div>`;
+      }
+      track.innerHTML = html;
+    }
+
+    function nextQuestion() {
+      const pool = mode === 'idiom'
+        ? (store.idioms && store.idioms.length > 0 ? store.idioms : DEFAULT_IDIOMS)
+        : (store.banks[store.activeBank] && store.banks[store.activeBank].length > 0
+            ? store.banks[store.activeBank]
+            : store.banks.master);
+      if (!pool || pool.length === 0) return;
+
+      const lastWord = currentWordObj ? currentWordObj.word.toLowerCase() : null;
+      const candidates = pool.length > 1 ? pool.filter(x => x.word.toLowerCase() !== lastWord) : pool;
+
+      const weightedPool = candidates.map(item => {
+        const key = item.word.toLowerCase();
+        const st = store.stats[key] || { wrong: 0, streak: 0 };
+        const weight = Math.max(1, 10 + (st.wrong * 8) - (st.streak * 3));
+        return { item, weight };
+      });
+
+      const totalWeight = weightedPool.reduce((sum, x) => sum + x.weight, 0);
+      let r = Math.random() * totalWeight;
+      currentWordObj = weightedPool[0].item;
+      for (const entry of weightedPool) {
+        r -= entry.weight;
+        if (r <= 0) { currentWordObj = entry.item; break; }
+      }
+
+      answered = false;
+      typedValue = '';
+      document.getElementById('feedbackText').textContent = '';
+      document.getElementById('nextBtn').classList.add('hidden');
+      document.getElementById('submitSpellingBtn').classList.toggle('hidden', mode === 'choice' || mode === 'idiom');
+
+      const zhBox = document.getElementById('zhDefBox');
+      const sentBox = document.getElementById('sentenceBox');
+      const area = document.getElementById('interactionArea');
+
+      if (mode === 'dictation') {
+        zhBox.textContent = '🎧 請聽讀音，直接點擊下方橫線拼寫單詞';
+        sentBox.innerHTML = '';
+        area.innerHTML = renderBlankSlots(currentWordObj.word, '');
+        focusTyping();
+        playAudio(currentWordObj.word);
+      } else if (mode === 'spelling') {
+        const formLabel = currentWordObj.form || detectWordForm(currentWordObj.word, currentWordObj.sentence);
+        zhBox.innerHTML = `中文提示：${currentWordObj.zh} <span class="ml-2 px-2 py-0.5 rounded-full text-xs font-bold bg-purple-500/30 border border-purple-400 text-purple-200">型態：${formLabel}</span>`;
+        sentBox.innerHTML = currentWordObj.sentence.replace('___', `<span id="inlineSlots">${renderBlankSlots(currentWordObj.word, '')}</span>`);
+        area.innerHTML = `<p class="text-xs text-slate-400">點擊上方橫線即可直接打字拼寫</p>`;
+        focusTyping();
+      } else {
+        zhBox.textContent = mode === 'idiom' ? `🧩 成語提示：${currentWordObj.zh}` : `中文提示：${currentWordObj.zh}`;
+        sentBox.textContent = currentWordObj.sentence;
+        const distractors = pool.filter(x => x.word !== currentWordObj.word).sort(() => 0.5 - Math.random()).slice(0, 3);
+        const options = [currentWordObj, ...distractors].sort(() => 0.5 - Math.random());
+        area.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${options.map(o => `
+          <button onclick="resolveAnswer('${o.word.replace(/'/g, "\\'")}')" class="p-3 rounded-xl font-bold bg-slate-700 hover:bg-sky-600 text-left transition">
+            ${o.word}
+          </button>
+        `).join('')}</div>`;
+      }
+      updateHUD();
+    }
+
+    function renderBlankSlots(target, typed, status = '') {
+      let html = `<span onclick="focusTyping()" class="inline-flex flex-wrap items-center cursor-text px-1">`;
+      for (let i = 0; i < target.length; i++) {
+        const ch = typed[i] || '';
+        const isActive = !answered && i === typed.length;
+        html += `<span class="blank-slot ${isActive ? 'active' : ''} ${status}">${ch}</span>`;
+      }
+      html += `</span>`;
+      return html;
+    }
+
+    function focusTyping() {
+      const inp = document.getElementById('hiddenTypingInput');
+      inp.value = typedValue;
+      inp.focus();
+    }
+
+    document.getElementById('hiddenTypingInput').addEventListener('input', (e) => {
+      if (answered || mode === 'choice' || mode === 'idiom' || !currentWordObj) return;
+      typedValue = e.target.value.replace(/[^a-zA-Z]/g, '').slice(0, currentWordObj.word.length);
+      e.target.value = typedValue;
+      refreshTypedSlots();
+    });
+
+    document.getElementById('hiddenTypingInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (answered) nextQuestion();
+        else submitTypedAnswer();
       }
     });
 
-    window.addEventListener("DOMContentLoaded", loadAppData);
+    function refreshTypedSlots(status = '') {
+      if (mode === 'dictation') {
+        document.getElementById('interactionArea').innerHTML = renderBlankSlots(currentWordObj.word, typedValue, status);
+      } else if (mode === 'spelling') {
+        const el = document.getElementById('inlineSlots');
+        if (el) el.innerHTML = renderBlankSlots(currentWordObj.word, typedValue, status);
+      }
+    }
+
+    function useHint() {
+      if (hintsLeft <= 0 || answered || !currentWordObj) return;
+      hintsLeft--;
+      if (mode !== 'choice' && mode !== 'idiom') {
+        typedValue = currentWordObj.word[0];
+        document.getElementById('hiddenTypingInput').value = typedValue;
+        refreshTypedSlots();
+      } else {
+        document.getElementById('feedbackText').textContent = `💡 首字母提示：${currentWordObj.word[0].toUpperCase()}`;
+      }
+      updateHUD();
+    }
+
+    function submitTypedAnswer() {
+      if (answered || !currentWordObj) return;
+      resolveAnswer(typedValue);
+    }
+
+    function resolveAnswer(guess) {
+      if (answered || !currentWordObj) return;
+      answered = true;
+      const ok = guess.toLowerCase() === currentWordObj.word.toLowerCase();
+      playAudio(currentWordObj.word);
+
+      const wordKey = currentWordObj.word.toLowerCase();
+      if (!store.stats[wordKey]) store.stats[wordKey] = { wrong: 0, streak: 0 };
+      if (ok) {
+        store.stats[wordKey].streak += 1;
+        store.stats[wordKey].wrong = Math.max(0, store.stats[wordKey].wrong - 1);
+      } else {
+        store.stats[wordKey].streak = 0;
+        store.stats[wordKey].wrong += 1;
+      }
+      saveStore();
+
+      if (ok) {
+        knightPos = Math.min(20, knightPos + 1);
+        document.getElementById('feedbackText').innerHTML = `<span class="text-emerald-400">✅ 正確！${currentWordObj.word} — ${currentWordObj.zh}</span>`;
+        if (mode !== 'choice' && mode !== 'idiom') refreshTypedSlots('correct');
+        if (knightPos >= dragonPos) {
+          currentRankIndex = Math.min(RIVALS_RANKS.length - 1, currentRankIndex + 1);
+          if (currentRankIndex > (store.bestRankIndex || 0)) {
+            store.bestRankIndex = currentRankIndex;
+            saveStore();
+          }
+          knightPos = 0; dragonPos = 20; hintsLeft = 5;
+        }
+      } else {
+        lives--;
+        knightPos = Math.max(0, knightPos - 1);
+        document.getElementById('feedbackText').innerHTML = `<span class="text-rose-400">❌ 正確答案：${currentWordObj.word}（${currentWordObj.zh}）</span>`;
+        if (mode !== 'choice' && mode !== 'idiom') refreshTypedSlots('wrong');
+        if (lives <= 0) {
+          lives = maxLives; knightPos = 0; dragonPos = 20;
+          currentRankIndex = Math.max(0, currentRankIndex - 1);
+          hintsLeft = 5;
+        }
+      }
+
+      document.getElementById('submitSpellingBtn').classList.add('hidden');
+      document.getElementById('nextBtn').classList.remove('hidden');
+      updateHUD();
+    }
+
+    // Init
+    renderBankSelectors();
+    renderBankTable();
+    renderIdiomTable();
+    nextQuestion();
+  </script>
+
+  <!-- Firebase 即時雲端同步模組（直接於 GitHub Pages 運作） -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const GITHUB_PAGES_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBdnoW-joCGdRkJF09WRAZc_1CEkHzxCoE",
+      authDomain: "vocab-quest-82498.firebaseapp.com",
+      projectId: "vocab-quest-82498",
+      storageBucket: "vocab-quest-82498.firebasestorage.app",
+      messagingSenderId: "782979228299",
+      appId: "1:782979228299:web:d37f850a82355606bdea8e"
+    };
+
+    async function initCloudSync() {
+      let firebaseConfig = null;
+      let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+      if (GITHUB_PAGES_FIREBASE_CONFIG && GITHUB_PAGES_FIREBASE_CONFIG.projectId) {
+        firebaseConfig = GITHUB_PAGES_FIREBASE_CONFIG;
+        appId = GITHUB_PAGES_FIREBASE_CONFIG.projectId;
+      } else if (typeof __firebase_config !== 'undefined') {
+        firebaseConfig = JSON.parse(__firebase_config);
+      }
+
+      if (!firebaseConfig) {
+        window.__setCloudSyncStatus('⚠️ 尚未設定 Firebase 金鑰：目前使用本機儲存模式。', true);
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (!auth.currentUser) return;
+
+        const bankDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'vocab_sync', 'shared_bank');
+
+        cloudSaveFn = async (currentStore) => {
+          if (!auth.currentUser) return;
+          try {
+            window.__setCloudSyncStatus('🔄 正在同步最新字庫至雲端...');
+            await setDoc(bankDocRef, {
+              banks: currentStore.banks,
+              activeBank: currentStore.activeBank,
+              idioms: currentStore.idioms || [],
+              updatedAt: Date.now()
+            }, { merge: true });
+            window.__setCloudSyncStatus('🟢 GitHub Pages × 雲端即時同步中（手機會自動更新）');
+          } catch (err) {
+            console.error('Cloud save error:', err);
+            window.__setCloudSyncStatus('⚠️ 雲端儲存失敗，已暫存於本機。', true);
+          }
+        };
+
+        window.__forceCloudReload = async (isManual) => {
+          if (!auth.currentUser) return;
+          try {
+            const snap = await getDoc(bankDocRef);
+            if (snap.exists()) {
+              window.__applyCloudBankData(snap.data());
+              if (isManual) window.__setCloudSyncStatus('🟢 已從雲端取得最新字庫！');
+            }
+          } catch (err) {
+            if (isManual) window.__setCloudSyncStatus('⚠️ 重新同步失敗，請稍後再試。', true);
+          }
+        };
+
+        onSnapshot(
+          bankDocRef,
+          (snap) => {
+            if (snap.exists()) {
+              window.__applyCloudBankData(snap.data());
+              window.__setCloudSyncStatus('🟢 GitHub Pages × 雲端即時同步中（電腦新增／修改，手機會自動更新）');
+            } else {
+              cloudSaveFn(store);
+            }
+          },
+          (error) => {
+            console.error('onSnapshot error:', error);
+            window.__setCloudSyncStatus('⚠️ 雲端連線中斷，暫時使用本機字庫。', true);
+          }
+        );
+      } catch (err) {
+        console.error('Cloud init error:', err);
+        window.__setCloudSyncStatus('⚠️ 無法連接雲端服務，目前使用本機儲存。', true);
+      }
+    }
+
+    initCloudSync();
   </script>
 </body>
 </html>
