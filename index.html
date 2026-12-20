@@ -59,6 +59,7 @@
     <nav class="flex flex-wrap gap-2 mb-5">
       <button onclick="switchTab('game')" id="tab-game" class="px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900">🎮 戰鬥遊戲</button>
       <button onclick="switchTab('bank')" id="tab-bank" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700">📚 Word Bank</button>
+      <button onclick="switchTab('report')" id="tab-report" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700">📊 學習報表</button>
     </nav>
 
     <!-- GAME VIEW -->
@@ -211,6 +212,74 @@
             <tbody id="idiomTableBody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- REPORT VIEW -->
+    <section id="view-report" class="hidden space-y-4">
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">目前字庫單字</div>
+          <div id="repTotalWords" class="text-2xl font-bold text-sky-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">已熟記（連對 ≥ 3）</div>
+          <div id="repMasteredWords" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">待加強（有答錯紀錄）</div>
+          <div id="repWeakWords" class="text-2xl font-bold text-rose-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">未做過單字</div>
+          <div id="repNewWords" class="text-2xl font-bold text-amber-300 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Filter & Sort Bar -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-400 font-bold">篩選：</span>
+          <select id="reportFilter" onchange="renderReport()" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+            <option value="all">全部單字</option>
+            <option value="weak">待加強（答錯 > 0）</option>
+            <option value="new">未做過</option>
+            <option value="mastered">已熟記（連對 ≥ 3）</option>
+          </select>
+          <span class="text-xs text-slate-400 font-bold ml-2">排序：</span>
+          <select id="reportSort" onchange="renderReport()" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+            <option value="weightDesc">權重高 → 低（最常出現）</option>
+            <option value="wrongDesc">答錯次數高 → 低</option>
+            <option value="streakDesc">連對次數高 → 低</option>
+            <option value="alphaAsc">字母順序 A → Z</option>
+          </select>
+        </div>
+        <button onclick="resetCurrentBankStats()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600/30 border border-rose-500/40 text-rose-200 hover:bg-rose-600/50">
+          🗑️ 重置本機學習統計
+        </button>
+      </div>
+
+      <!-- Report Table -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-bold text-slate-200">單字權重與答題報表</h3>
+          <span id="reportBankLabel" class="text-xs text-amber-300"></span>
+        </div>
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-400 text-xs">
+              <th class="py-2 pr-3">Word</th>
+              <th class="py-2 pr-3">狀態</th>
+              <th class="py-2 pr-3 text-center">連對</th>
+              <th class="py-2 pr-3 text-center">答錯</th>
+              <th class="py-2 pr-3 text-center">出題權重</th>
+              <th class="py-2 pr-3 text-center">預估機率</th>
+              <th class="py-2 text-right">備註</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
       </div>
     </section>
   </div>
@@ -955,8 +1024,117 @@
     function switchTab(tab) {
       document.getElementById('view-game').classList.toggle('hidden', tab !== 'game');
       document.getElementById('view-bank').classList.toggle('hidden', tab !== 'bank');
+      document.getElementById('view-report').classList.toggle('hidden', tab !== 'report');
       document.getElementById('tab-game').className = tab === 'game' ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900' : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
       document.getElementById('tab-bank').className = tab === 'bank' ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900' : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
+      document.getElementById('tab-report').className = tab === 'report' ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900' : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
+      if (tab === 'report') renderReport();
+    }
+
+    function renderReport() {
+      const pool = (store.banks[store.activeBank] && store.banks[store.activeBank].length > 0)
+        ? store.banks[store.activeBank]
+        : (store.banks.master || []);
+      const isSubBank = store.activeBank !== 'master';
+      const masterWordSet = isSubBank
+        ? new Set((store.banks.master || []).map(x => x.word.toLowerCase()))
+        : new Set();
+
+      document.getElementById('reportBankLabel').textContent = `目前字庫：${store.activeBank === 'master' ? '總字庫 (Master)' : store.activeBank}`;
+
+      let masteredCount = 0;
+      let weakCount = 0;
+      let newCount = 0;
+
+      const rows = pool.map(item => {
+        const key = item.word.toLowerCase();
+        const st = store.stats[key] || { wrong: 0, streak: 0 };
+        const wrong = st.wrong || 0;
+        const streak = st.streak || 0;
+        const inMaster = isSubBank && masterWordSet.has(key);
+
+        let weight = Math.max(1, 10 + (wrong * 8) - (streak * 3));
+        if (inMaster) {
+          weight = Math.max(0.5, weight * 0.3);
+        }
+
+        let statusKey = 'learning';
+        let statusLabel = '練習中';
+        let statusClass = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+        if (wrong === 0 && streak === 0) {
+          statusKey = 'new';
+          statusLabel = '未做過';
+          statusClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+          newCount++;
+        } else if (wrong > 0) {
+          statusKey = 'weak';
+          statusLabel = '待加強';
+          statusClass = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+          weakCount++;
+        } else if (streak >= 3) {
+          statusKey = 'mastered';
+          statusLabel = '已熟記';
+          statusClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+          masteredCount++;
+        }
+
+        return { item, wrong, streak, inMaster, weight, statusKey, statusLabel, statusClass };
+      });
+
+      const totalWeight = rows.reduce((sum, r) => sum + r.weight, 0) || 1;
+      rows.forEach(r => {
+        r.prob = (r.weight / totalWeight) * 100;
+      });
+
+      document.getElementById('repTotalWords').textContent = rows.length;
+      document.getElementById('repMasteredWords').textContent = masteredCount;
+      document.getElementById('repWeakWords').textContent = weakCount;
+      document.getElementById('repNewWords').textContent = newCount;
+
+      const filterVal = document.getElementById('reportFilter').value;
+      const sortVal = document.getElementById('reportSort').value;
+
+      let displayRows = rows.filter(r => {
+        if (filterVal === 'all') return true;
+        return r.statusKey === filterVal;
+      });
+
+      if (sortVal === 'weightDesc') displayRows.sort((a, b) => b.weight - a.weight);
+      else if (sortVal === 'wrongDesc') displayRows.sort((a, b) => b.wrong - a.wrong);
+      else if (sortVal === 'streakDesc') displayRows.sort((a, b) => b.streak - a.streak);
+      else if (sortVal === 'alphaAsc') displayRows.sort((a, b) => a.item.word.localeCompare(b.item.word));
+
+      const body = document.getElementById('reportTableBody');
+      if (displayRows.length === 0) {
+        body.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-sm">目前篩選條件下沒有符合的單字</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = displayRows.map(r => `
+        <tr class="border-b border-slate-700/60 hover:bg-slate-700/20">
+          <td class="py-2 pr-3">
+            <div class="font-bold text-sky-300">${r.item.word}</div>
+            <div class="text-xs text-slate-400">${r.item.zh || ''}</div>
+          </td>
+          <td class="py-2 pr-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold border ${r.statusClass}">${r.statusLabel}</span>
+          </td>
+          <td class="py-2 pr-3 text-center font-bold text-emerald-300">${r.streak}</td>
+          <td class="py-2 pr-3 text-center font-bold text-rose-300">${r.wrong}</td>
+          <td class="py-2 pr-3 text-center font-bold text-amber-300">${Number.isInteger(r.weight) ? r.weight : r.weight.toFixed(1)}</td>
+          <td class="py-2 pr-3 text-center text-slate-200">${r.prob.toFixed(1)}%</td>
+          <td class="py-2 text-right text-xs text-slate-400">${r.inMaster ? '總字庫已有 (×0.3)' : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function resetCurrentBankStats() {
+      const pool = store.banks[store.activeBank] || [];
+      pool.forEach(item => {
+        delete store.stats[item.word.toLowerCase()];
+      });
+      saveStore();
+      renderReport();
     }
 
     function setMode(m) {
@@ -1005,10 +1183,20 @@
       const lastWord = currentWordObj ? currentWordObj.word.toLowerCase() : null;
       const candidates = pool.length > 1 ? pool.filter(x => x.word.toLowerCase() !== lastWord) : pool;
 
+      // 當在子字庫遊玩時，建立總字庫 (master) 的單詞集合，用於降低重複單詞的出現機率
+      const isSubBank = mode !== 'idiom' && store.activeBank !== 'master';
+      const masterWordSet = isSubBank
+        ? new Set((store.banks.master || []).map(x => x.word.toLowerCase()))
+        : new Set();
+
       const weightedPool = candidates.map(item => {
         const key = item.word.toLowerCase();
         const st = store.stats[key] || { wrong: 0, streak: 0 };
-        const weight = Math.max(1, 10 + (st.wrong * 8) - (st.streak * 3));
+        let weight = Math.max(1, 10 + (st.wrong * 8) - (st.streak * 3));
+        // 若單詞已存在於總字庫，降低其出現機率至原本的 30%
+        if (isSubBank && masterWordSet.has(key)) {
+          weight = Math.max(0.5, weight * 0.3);
+        }
         return { item, weight };
       });
 
