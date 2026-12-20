@@ -938,8 +938,12 @@
       for (const rawLine of lines) {
         let line = rawLine.trim();
         if (!line) continue;
+        // 偵測是否為編號或條列清單（例如：1. xxx / 2) xxx / - xxx）
+        const isNumberedOrBullet = /^(?:\d+\s*[.、)\]]\s*|[-*•]\s*)/.test(line);
         line = line.replace(/^(?:\d+\s*[.、)\]]\s*|[-*•]\s*)/, '').trim();
-        if (/^[\u4e00-\u9fff]/.test(line)) continue;
+        if (!line || /^[\u4e00-\u9fff]/.test(line)) continue;
+
+        // 情況 1：有「英文 — 中文」分隔符號
         const match = line.match(/^([A-Za-z][A-Za-z0-9\s'"’.,?!\/\-]*?)\s*(?:—|–|\s-\s|：|:)\s*(.+)$/);
         if (match) {
           const engPart = match[1].trim().replace(/\s+/g, ' ');
@@ -949,9 +953,23 @@
             seen.add(lowerEng);
             extractedIdiomList.push({ word: engPart, zh: zhPart, sentence: '', selected: !existingSet.has(lowerEng) });
           }
+          continue;
+        }
+
+        // 情況 2：純英文編號清單或短行片語（例如：1. A blessing in disguise）
+        const cleanEng = line.replace(/\s+/g, ' ').trim();
+        const wordCount = cleanEng.split(' ').length;
+        const looksLikeIdiomLine = isNumberedOrBullet || (wordCount >= 2 && wordCount <= 10 && !/[.!?]$/.test(cleanEng));
+        if (looksLikeIdiomLine && /^[A-Za-z][A-Za-z0-9\s'"’.,?!\/\-]*$/.test(cleanEng) && wordCount >= 2) {
+          const lowerEng = cleanEng.toLowerCase();
+          if (!seen.has(lowerEng)) {
+            seen.add(lowerEng);
+            extractedIdiomList.push({ word: cleanEng, zh: '', sentence: '', selected: !existingSet.has(lowerEng) });
+          }
         }
       }
 
+      // 情況 3：若貼上的是長篇文章，才改用內建常見 Idiom 比對
       if (extractedIdiomList.length === 0) {
         const lowerText = text.toLowerCase();
         const sentences = text.split(/(?<=[.!?])\s+/);
