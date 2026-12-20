@@ -217,24 +217,28 @@
 
     <!-- REPORT VIEW -->
     <section id="view-report" class="hidden space-y-4">
-      <!-- Summary Cards -->
+      <!-- Summary Cards (可點擊快速篩選) -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+        <button type="button" onclick="quickFilterReport('all')" id="card-filter-all" class="text-left bg-slate-800/80 border border-slate-700 hover:border-sky-400 rounded-2xl p-4 transition cursor-pointer">
           <div class="text-xs text-slate-400">目前字庫單字</div>
           <div id="repTotalWords" class="text-2xl font-bold text-sky-400 mt-1">0</div>
-        </div>
-        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+          <div class="text-[11px] text-slate-500 mt-1">點擊查看全部</div>
+        </button>
+        <button type="button" onclick="quickFilterReport('mastered')" id="card-filter-mastered" class="text-left bg-slate-800/80 border border-slate-700 hover:border-emerald-400 rounded-2xl p-4 transition cursor-pointer">
           <div class="text-xs text-slate-400">已熟記（連對 ≥ 3）</div>
           <div id="repMasteredWords" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
-        </div>
-        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+          <div class="text-[11px] text-emerald-400/70 mt-1">點擊查看單字</div>
+        </button>
+        <button type="button" onclick="quickFilterReport('weak')" id="card-filter-weak" class="text-left bg-slate-800/80 border border-slate-700 hover:border-rose-400 rounded-2xl p-4 transition cursor-pointer">
           <div class="text-xs text-slate-400">待加強（有答錯紀錄）</div>
           <div id="repWeakWords" class="text-2xl font-bold text-rose-400 mt-1">0</div>
-        </div>
-        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+          <div class="text-[11px] text-rose-400/70 mt-1">點擊查看單字</div>
+        </button>
+        <button type="button" onclick="quickFilterReport('new')" id="card-filter-new" class="text-left bg-slate-800/80 border border-slate-700 hover:border-amber-400 rounded-2xl p-4 transition cursor-pointer">
           <div class="text-xs text-slate-400">未做過單字</div>
           <div id="repNewWords" class="text-2xl font-bold text-amber-300 mt-1">0</div>
-        </div>
+          <div class="text-[11px] text-amber-300/70 mt-1">點擊查看單字</div>
+        </button>
       </div>
 
       <!-- Filter & Sort Bar -->
@@ -248,11 +252,15 @@
             <option value="mastered">已熟記（連對 ≥ 3）</option>
           </select>
           <span class="text-xs text-slate-400 font-bold ml-2">排序：</span>
-          <select id="reportSort" onchange="renderReport()" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+          <select id="reportSort" onchange="syncSortFromSelect(this.value)" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
             <option value="weightDesc">權重高 → 低（最常出現）</option>
+            <option value="weightAsc">權重低 → 高</option>
             <option value="wrongDesc">答錯次數高 → 低</option>
+            <option value="wrongAsc">答錯次數低 → 高</option>
             <option value="streakDesc">連對次數高 → 低</option>
+            <option value="streakAsc">連對次數低 → 高</option>
             <option value="alphaAsc">字母順序 A → Z</option>
+            <option value="alphaDesc">字母順序 Z → A</option>
           </select>
         </div>
         <button onclick="resetCurrentBankStats()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600/30 border border-rose-500/40 text-rose-200 hover:bg-rose-600/50">
@@ -261,20 +269,20 @@
       </div>
 
       <!-- Report Table -->
-      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 overflow-x-auto">
+      <div id="reportTableCard" class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="font-bold text-slate-200">單字權重與答題報表</h3>
+          <h3 class="font-bold text-slate-200">單字權重與答題報表 <span class="text-xs font-normal text-slate-400">（可直接點擊欄位標題排序）</span></h3>
           <span id="reportBankLabel" class="text-xs text-amber-300"></span>
         </div>
         <table class="w-full text-left text-sm border-collapse">
           <thead>
-            <tr class="border-b border-slate-700 text-slate-400 text-xs">
-              <th class="py-2 pr-3">Word</th>
+            <tr class="border-b border-slate-700 text-slate-400 text-xs select-none">
+              <th onclick="toggleReportSort('alpha')" class="py-2 pr-3 cursor-pointer hover:text-slate-100">Word <span id="sort-icon-alpha"></span></th>
               <th class="py-2 pr-3">狀態</th>
-              <th class="py-2 pr-3 text-center">連對</th>
-              <th class="py-2 pr-3 text-center">答錯</th>
-              <th class="py-2 pr-3 text-center">出題權重</th>
-              <th class="py-2 pr-3 text-center">預估機率</th>
+              <th onclick="toggleReportSort('streak')" class="py-2 pr-3 text-center cursor-pointer hover:text-slate-100">連對 <span id="sort-icon-streak"></span></th>
+              <th onclick="toggleReportSort('wrong')" class="py-2 pr-3 text-center cursor-pointer hover:text-slate-100">答錯 <span id="sort-icon-wrong"></span></th>
+              <th onclick="toggleReportSort('weight')" class="py-2 pr-3 text-center cursor-pointer hover:text-slate-100">出題權重 <span id="sort-icon-weight"></span></th>
+              <th onclick="toggleReportSort('weight')" class="py-2 pr-3 text-center cursor-pointer hover:text-slate-100">預估機率 <span id="sort-icon-prob"></span></th>
               <th class="py-2 text-right">備註</th>
             </tr>
           </thead>
@@ -379,9 +387,29 @@
     let extractedList = [];
     let extractedIdiomList = [];
     const lemmaCache = new Map();
-
-    let cloudSaveFn = null;
+    let reportSortKey = 'weight';
+    let reportSortDir = 'desc';
     let isApplyingRemoteUpdate = false;
+    let cloudSaveFn = null;
+
+    function switchTab(tab) {
+      ['game', 'bank', 'report'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (view) view.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900'
+            : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
+        }
+      });
+      if (tab === 'bank') {
+        renderBankTable();
+        renderIdiomTable();
+      } else if (tab === 'report') {
+        renderReport();
+      }
+    }
 
     function saveStore() {
       localStorage.setItem('vocab_quest_store_v2', JSON.stringify(store));
@@ -973,62 +1001,39 @@
       renderIdiomTable();
     }
 
-    function exportBank() {
-      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'vocab-quest-bank.json';
-      a.click();
+    function quickFilterReport(filterVal) {
+      const sel = document.getElementById('reportFilter');
+      if (sel) sel.value = filterVal;
+      renderReport();
+      const tbl = document.getElementById('reportTableCard');
+      if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    function importBank(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed.banks) store = parsed;
-          else if (Array.isArray(parsed)) store.banks.master = parsed;
-          saveStore();
-          renderBankSelectors();
-          renderBankTable();
-        } catch (err) {}
-      };
-      reader.readAsText(file);
+    function syncSortFromSelect(val) {
+      if (val === 'weightDesc') { reportSortKey = 'weight'; reportSortDir = 'desc'; }
+      else if (val === 'weightAsc') { reportSortKey = 'weight'; reportSortDir = 'asc'; }
+      else if (val === 'wrongDesc') { reportSortKey = 'wrong'; reportSortDir = 'desc'; }
+      else if (val === 'wrongAsc') { reportSortKey = 'wrong'; reportSortDir = 'asc'; }
+      else if (val === 'streakDesc') { reportSortKey = 'streak'; reportSortDir = 'desc'; }
+      else if (val === 'streakAsc') { reportSortKey = 'streak'; reportSortDir = 'asc'; }
+      else if (val === 'alphaAsc') { reportSortKey = 'alpha'; reportSortDir = 'asc'; }
+      else if (val === 'alphaDesc') { reportSortKey = 'alpha'; reportSortDir = 'desc'; }
+      renderReport();
     }
 
-    // ======= GAME ENGINE =======
-    function detectWordForm(word, sentence) {
-      const w = (word || '').toLowerCase().trim();
-      const s = (sentence || '').toLowerCase();
-      const irregularPast = new Set([
-        'went','saw','took','came','made','got','gave','found','thought','told',
-        'became','left','felt','brought','began','kept','held','wrote','stood',
-        'heard','let','meant','set','met','ran','paid','sat','spoke','lay','led',
-        'read','grew','lost','fell','sent','built','understood','drew','broke',
-        'spent','cut','rose','drove','bought','wore','chose'
-      ]);
-      const irregularPP = new Set([
-        'gone','seen','taken','given','found','thought','told','become','known',
-        'written','spoken','broken','chosen','driven','eaten','fallen','forgotten',
-        'frozen','hidden','ridden','risen','shaken','stolen','thrown','worn','done','been'
-      ]);
-      const hasAuxBeforeBlank = /\b(have|has|had|been|was|were|is|are|be)\s+(?:not\s+|never\s+|already\s+|just\s+|always\s+)?___/.test(s);
-      if (irregularPP.has(w)) return '過去分詞 (Past Participle)';
-      if (w.endsWith('ed') && w.length > 3) return hasAuxBeforeBlank ? '過去分詞 (Past Participle)' : '過去式 (Past)';
-      if (irregularPast.has(w)) return hasAuxBeforeBlank ? '過去分詞 (Past Participle)' : '過去式 (Past)';
-      return '原形 (Base)';
-    }
-
-    function switchTab(tab) {
-      document.getElementById('view-game').classList.toggle('hidden', tab !== 'game');
-      document.getElementById('view-bank').classList.toggle('hidden', tab !== 'bank');
-      document.getElementById('view-report').classList.toggle('hidden', tab !== 'report');
-      document.getElementById('tab-game').className = tab === 'game' ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900' : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
-      document.getElementById('tab-bank').className = tab === 'bank' ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900' : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
-      document.getElementById('tab-report').className = tab === 'report' ? 'px-4 py-2 rounded-xl font-bold text-sm bg-amber-500 text-slate-900' : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
-      if (tab === 'report') renderReport();
+    function toggleReportSort(key) {
+      if (reportSortKey === key) {
+        reportSortDir = reportSortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        reportSortKey = key;
+        reportSortDir = key === 'alpha' ? 'asc' : 'desc';
+      }
+      const sel = document.getElementById('reportSort');
+      if (sel) {
+        const mapVal = `${reportSortKey}${reportSortDir === 'desc' ? 'Desc' : 'Asc'}`;
+        if ([...sel.options].some(o => o.value === mapVal)) sel.value = mapVal;
+      }
+      renderReport();
     }
 
     function renderReport() {
@@ -1092,17 +1097,40 @@
       document.getElementById('repNewWords').textContent = newCount;
 
       const filterVal = document.getElementById('reportFilter').value;
-      const sortVal = document.getElementById('reportSort').value;
+
+      // 高亮目前選中的統計卡片
+      ['all', 'mastered', 'weak', 'new'].forEach(k => {
+        const el = document.getElementById(`card-filter-${k}`);
+        if (!el) return;
+        const activeRing = {
+          all: 'ring-2 ring-sky-400 border-sky-400',
+          mastered: 'ring-2 ring-emerald-400 border-emerald-400',
+          weak: 'ring-2 ring-rose-400 border-rose-400',
+          new: 'ring-2 ring-amber-400 border-amber-400'
+        }[k];
+        el.className = `text-left bg-slate-800/80 border rounded-2xl p-4 transition cursor-pointer ${k === filterVal ? activeRing : 'border-slate-700 hover:border-slate-500'}`;
+      });
+
+      // 更新表頭排序箭頭
+      const arrow = reportSortDir === 'desc' ? '▼' : '▲';
+      document.getElementById('sort-icon-alpha').textContent = reportSortKey === 'alpha' ? arrow : '';
+      document.getElementById('sort-icon-streak').textContent = reportSortKey === 'streak' ? arrow : '';
+      document.getElementById('sort-icon-wrong').textContent = reportSortKey === 'wrong' ? arrow : '';
+      document.getElementById('sort-icon-weight').textContent = reportSortKey === 'weight' ? arrow : '';
+      document.getElementById('sort-icon-prob').textContent = reportSortKey === 'weight' ? arrow : '';
 
       let displayRows = rows.filter(r => {
         if (filterVal === 'all') return true;
         return r.statusKey === filterVal;
       });
 
-      if (sortVal === 'weightDesc') displayRows.sort((a, b) => b.weight - a.weight);
-      else if (sortVal === 'wrongDesc') displayRows.sort((a, b) => b.wrong - a.wrong);
-      else if (sortVal === 'streakDesc') displayRows.sort((a, b) => b.streak - a.streak);
-      else if (sortVal === 'alphaAsc') displayRows.sort((a, b) => a.item.word.localeCompare(b.item.word));
+      const dir = reportSortDir === 'desc' ? -1 : 1;
+      displayRows.sort((a, b) => {
+        if (reportSortKey === 'weight') return (a.weight - b.weight) * dir;
+        if (reportSortKey === 'wrong') return (a.wrong - b.wrong) * dir;
+        if (reportSortKey === 'streak') return (a.streak - b.streak) * dir;
+        return a.item.word.localeCompare(b.item.word) * dir;
+      });
 
       const body = document.getElementById('reportTableBody');
       if (displayRows.length === 0) {
