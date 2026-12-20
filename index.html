@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Vocab Quest — Kid Knight vs. Fire Dragon</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -35,7 +35,7 @@
     .track-tile.both { background: rgba(245,158,11,0.35); border-color: #f59e0b; font-size: 1.1rem; }
   </style>
 </head>
-<body class="p-4 md:p-6">
+<body class="p-4 md:p-6 pb-48">
   <div class="max-w-4xl mx-auto">
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3 mb-5 bg-slate-800/80 border border-slate-700 rounded-2xl p-4 shadow-xl">
@@ -87,13 +87,13 @@
       </div>
 
       <!-- Question Card -->
-      <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-2xl min-h-[260px] flex flex-col justify-between">
+      <div id="questionCard" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 md:p-6 shadow-2xl min-h-[240px] flex flex-col justify-between scroll-mt-3">
         <div>
           <div id="zhDefBox" class="text-lg font-bold text-amber-300 mb-2"></div>
-          <div id="sentenceBox" class="text-xl md:text-2xl leading-relaxed text-slate-100 mb-5"></div>
+          <div id="sentenceBox" class="text-xl md:text-2xl leading-relaxed text-slate-100 mb-4"></div>
           <div id="interactionArea"></div>
         </div>
-        <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-700">
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-slate-700">
           <div id="feedbackText" class="text-sm font-bold"></div>
           <div class="flex gap-2">
             <button id="submitSpellingBtn" onclick="submitTypedAnswer()" class="hidden px-5 py-2 rounded-xl font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">提交</button>
@@ -292,6 +292,21 @@
     </section>
   </div>
 
+  <!-- iPad / Mobile Keyboard Floating Preview Bar (typing mode only) -->
+  <div id="keyboardPreviewBar" class="hidden fixed left-0 right-0 z-50 px-3 pointer-events-none" style="bottom: 12px;">
+    <div class="max-w-xl mx-auto pointer-events-auto bg-slate-900/95 backdrop-blur border-2 border-amber-400/80 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
+      <div class="min-w-0 flex-1" onclick="focusTyping()">
+        <div class="text-[11px] text-amber-300 font-bold">⌨️ 目前輸入（點擊可繼續打字）</div>
+        <div id="keyboardPreviewText" class="text-lg font-mono font-bold tracking-widest text-white truncate">—</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="playCurrentAudio()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500">🔊</button>
+        <button type="button" id="kbSubmitBtn" onclick="submitTypedAnswer()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950">提交</button>
+        <button type="button" id="kbNextBtn" onclick="nextQuestion()" class="hidden px-4 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">下一題 →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden input for direct typing on blank slots -->
   <input id="hiddenTypingInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
     class="fixed opacity-0 pointer-events-none" style="top:-100px; left:-100px;" />
@@ -403,6 +418,7 @@
             : 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 hover:bg-slate-700';
         }
       });
+      if (tab !== 'game') updateKeyboardPreviewBar(false);
       if (tab === 'bank') {
         renderBankTable();
         renderIdiomTable();
@@ -625,7 +641,6 @@
     function isIOSDevice() {
       const ua = navigator.userAgent || '';
       const isClassicIOS = /iPad|iPhone|iPod/.test(ua);
-      // 偵測 iPadOS 13+（預設會把 userAgent 偽裝成 Macintosh，但支援多點觸控）
       const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
       return isClassicIOS || isIPadOS;
     }
@@ -657,12 +672,10 @@
       if (!word) return;
       const lang = accent;
 
-      // iOS / iPadOS 環境：直接使用內建離線語音，避開 Screen Time 及自動播放限制
       if (isIOSDevice()) {
         if (playSystemSpeech(word, lang)) return;
       }
 
-      // 其他環境（電腦 / Android）：優先使用 Google 翻譯語音，失敗時自動退回系統語音
       const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(word)}`;
       const audio = new Audio(url);
       audio.playbackRate = slowMode ? 0.72 : 1.0;
@@ -938,11 +951,9 @@
       for (const rawLine of lines) {
         let line = rawLine.trim();
         if (!line) continue;
-        // 偵測是否為編號或條列清單（例如：1. xxx / 2) xxx / - xxx）
         const isNumberedOrBullet = /^(?:\d+\s*[.、)\]]\s*|[-*•]\s*)/.test(line);
         line = line.replace(/^(?:\d+\s*[.、)\]]\s*|[-*•]\s*)/, '').trim();
         if (!line || /^[\u4e00-\u9fff]/.test(line)) continue;
-        // 情況 1：有「英文 — 中文」或「英文 — 中文 — 例句」分隔符號
         const parts = line.split(/\s*(?:—|–|\s-\s|：|\|)\s*/);
         if (parts.length >= 2 && /^[A-Za-z][A-Za-z0-9\s'"’.,?!\/\-]*$/.test(parts[0].trim())) {
           const engPart = parts[0].trim().replace(/\s+/g, ' ');
@@ -956,7 +967,6 @@
           continue;
         }
 
-        // 情況 2：純英文編號清單或短行片語（例如：1. A blessing in disguise）
         const cleanEng = line.replace(/\s+/g, ' ').trim();
         const wordCount = cleanEng.split(' ').length;
         const looksLikeIdiomLine = isNumberedOrBullet || (wordCount >= 2 && wordCount <= 10 && !/[.!?]$/.test(cleanEng));
@@ -969,7 +979,6 @@
         }
       }
 
-      // 情況 3：若貼上的是長篇文章，才改用內建常見 Idiom 比對
       if (extractedIdiomList.length === 0) {
         const lowerText = text.toLowerCase();
         const sentences = text.split(/(?<=[.!?])\s+/);
@@ -1116,7 +1125,6 @@
 
       const filterVal = document.getElementById('reportFilter').value;
 
-      // 高亮目前選中的統計卡片
       ['all', 'mastered', 'weak', 'new'].forEach(k => {
         const el = document.getElementById(`card-filter-${k}`);
         if (!el) return;
@@ -1129,7 +1137,6 @@
         el.className = `text-left bg-slate-800/80 border rounded-2xl p-4 transition cursor-pointer ${k === filterVal ? activeRing : 'border-slate-700 hover:border-slate-500'}`;
       });
 
-      // 更新表頭排序箭頭
       const arrow = reportSortDir === 'desc' ? '▼' : '▲';
       document.getElementById('sort-icon-alpha').textContent = reportSortKey === 'alpha' ? arrow : '';
       document.getElementById('sort-icon-streak').textContent = reportSortKey === 'streak' ? arrow : '';
@@ -1218,6 +1225,52 @@
       track.innerHTML = html;
     }
 
+    function updateKeyboardPreviewBar(forceShow) {
+      const bar = document.getElementById('keyboardPreviewBar');
+      if (!bar) return;
+      const isTypingMode = mode === 'dictation' || mode === 'spelling';
+      const inGame = !document.getElementById('view-game').classList.contains('hidden');
+      const shouldShow = (typeof forceShow === 'boolean' ? forceShow : true) && isTypingMode && inGame;
+      bar.classList.toggle('hidden', !shouldShow);
+      if (!shouldShow) return;
+
+      const textEl = document.getElementById('keyboardPreviewText');
+      if (currentWordObj && currentWordObj.word) {
+        const target = currentWordObj.word;
+        let status = '';
+        if (answered) {
+          status = typedValue.toLowerCase() === target.toLowerCase() ? 'correct' : 'wrong';
+        }
+        textEl.className = 'flex flex-wrap items-center gap-0.5 py-0.5 overflow-x-auto';
+        textEl.innerHTML = renderBlankSlots(target, typedValue, status);
+      } else {
+        textEl.className = 'text-lg font-mono font-bold tracking-widest text-white truncate';
+        textEl.textContent = '—';
+      }
+
+      const submitBtn = document.getElementById('kbSubmitBtn');
+      const nextBtn = document.getElementById('kbNextBtn');
+      submitBtn.classList.toggle('hidden', answered);
+      nextBtn.classList.toggle('hidden', !answered);
+    }
+
+    function positionKeyboardPreviewBar() {
+      const bar = document.getElementById('keyboardPreviewBar');
+      if (!bar || bar.classList.contains('hidden')) return;
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        const offsetBottom = Math.max(12, (window.innerHeight - (vv.height + vv.offsetTop)) + 12);
+        bar.style.bottom = `${offsetBottom}px`;
+      } else {
+        bar.style.bottom = '12px';
+      }
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', positionKeyboardPreviewBar);
+      window.visualViewport.addEventListener('scroll', positionKeyboardPreviewBar);
+    }
+
     function nextQuestion() {
       const pool = mode === 'idiom'
         ? (store.idioms && store.idioms.length > 0 ? store.idioms : DEFAULT_IDIOMS)
@@ -1229,7 +1282,6 @@
       const lastWord = currentWordObj ? currentWordObj.word.toLowerCase() : null;
       const candidates = pool.length > 1 ? pool.filter(x => x.word.toLowerCase() !== lastWord) : pool;
 
-      // 當在子字庫遊玩時，建立總字庫 (master) 的單詞集合，用於降低重複單詞的出現機率
       const isSubBank = mode !== 'idiom' && store.activeBank !== 'master';
       const masterWordSet = isSubBank
         ? new Set((store.banks.master || []).map(x => x.word.toLowerCase()))
@@ -1239,7 +1291,6 @@
         const key = item.word.toLowerCase();
         const st = store.stats[key] || { wrong: 0, streak: 0 };
         let weight = Math.max(1, 10 + (st.wrong * 8) - (st.streak * 3));
-        // 若單詞已存在於總字庫，降低其出現機率至原本的 30%
         if (isSubBank && masterWordSet.has(key)) {
           weight = Math.max(0.5, weight * 0.3);
         }
@@ -1268,6 +1319,8 @@
         zhBox.textContent = '🎧 請聽讀音，直接點擊下方橫線拼寫單詞';
         sentBox.innerHTML = '';
         area.innerHTML = renderBlankSlots(currentWordObj.word, '');
+        updateKeyboardPreviewBar(true);
+        positionKeyboardPreviewBar();
         focusTyping();
         playAudio(currentWordObj.word);
       } else if (mode === 'spelling') {
@@ -1275,8 +1328,11 @@
         zhBox.innerHTML = `中文提示：${currentWordObj.zh} <span class="ml-2 px-2 py-0.5 rounded-full text-xs font-bold bg-purple-500/30 border border-purple-400 text-purple-200">型態：${formLabel}</span>`;
         sentBox.innerHTML = currentWordObj.sentence.replace('___', `<span id="inlineSlots">${renderBlankSlots(currentWordObj.word, '')}</span>`);
         area.innerHTML = `<p class="text-xs text-slate-400">點擊上方橫線即可直接打字拼寫</p>`;
+        updateKeyboardPreviewBar(true);
+        positionKeyboardPreviewBar();
         focusTyping();
       } else {
+        updateKeyboardPreviewBar(false);
         zhBox.textContent = mode === 'idiom' ? `🧩 成語提示：${currentWordObj.zh}` : `中文提示：${currentWordObj.zh}`;
         sentBox.textContent = currentWordObj.sentence;
         const distractors = pool.filter(x => x.word !== currentWordObj.word).sort(() => 0.5 - Math.random()).slice(0, 3);
@@ -1304,7 +1360,14 @@
     function focusTyping() {
       const inp = document.getElementById('hiddenTypingInput');
       inp.value = typedValue;
-      inp.focus();
+      inp.focus({ preventScroll: true });
+      const card = document.getElementById('questionCard');
+      if (card && isIOSDevice()) {
+        setTimeout(() => {
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          positionKeyboardPreviewBar();
+        }, 180);
+      }
     }
 
     document.getElementById('hiddenTypingInput').addEventListener('input', (e) => {
@@ -1312,6 +1375,7 @@
       typedValue = e.target.value.replace(/[^a-zA-Z]/g, '').slice(0, currentWordObj.word.length);
       e.target.value = typedValue;
       refreshTypedSlots();
+      updateKeyboardPreviewBar(true);
     });
 
     document.getElementById('hiddenTypingInput').addEventListener('keydown', (e) => {
@@ -1337,6 +1401,7 @@
         typedValue = currentWordObj.word[0];
         document.getElementById('hiddenTypingInput').value = typedValue;
         refreshTypedSlots();
+        updateKeyboardPreviewBar(true);
       } else {
         document.getElementById('feedbackText').textContent = `💡 首字母提示：${currentWordObj.word[0].toUpperCase()}`;
       }
@@ -1391,6 +1456,7 @@
 
       document.getElementById('submitSpellingBtn').classList.add('hidden');
       document.getElementById('nextBtn').classList.remove('hidden');
+      updateKeyboardPreviewBar(mode === 'dictation' || mode === 'spelling');
       updateHUD();
     }
 
