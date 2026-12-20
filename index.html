@@ -188,8 +188,8 @@
 
         <!-- Extract Idioms from Passage -->
         <div class="pt-3 border-t border-slate-700/70">
-          <p class="text-xs text-purple-200 font-bold mb-2">📖 從文章自動提取常見 Idiom（支援貼上英文文章或句子）</p>
-          <textarea id="idiomPassageInput" rows="3" placeholder="貼上含有英文 Idiom 的文章，例如：Learning English is a piece of cake if you practice..." class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-sm mb-2"></textarea>
+          <p class="text-xs text-purple-200 font-bold mb-2">📖 貼上「英文 — 道地中文解釋 — 例句」清單（或純英文文章），避免機器直譯</p>
+          <textarea id="idiomPassageInput" rows="3" placeholder="建議格式：Break the ice — 打破僵局；破冰 — He told a joke to ___." class="w-full bg-slate-900 border border-slate-600 rounded-xl p-3 text-sm mb-2"></textarea>
           <div class="flex flex-wrap items-center gap-2 mb-2">
             <button onclick="extractIdiomsFromPassage()" class="px-4 py-2 rounded-xl font-bold text-xs bg-purple-600 hover:bg-purple-500">提取 Idiom</button>
             <button onclick="addSelectedIdioms()" id="addSelectedIdiomsBtn" class="px-4 py-2 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500">Add Selected Idioms</button>
@@ -901,7 +901,7 @@
       if (defaultItem) sentence = defaultItem.sentence;
       else if (sourceSentence) {
         const re = new RegExp(clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-        sentence = re.test(sourceSentence) ? sourceSentence.replace(re, '___') : `Please choose the idiom that best fits: ___`;
+        sentence = re.test(sourceSentence) ? sourceSentence.replace(re, '___') : sourceSentence;
       } else {
         sentence = `Please choose the idiom that matches "${zh}": ___`;
       }
@@ -942,16 +942,16 @@
         const isNumberedOrBullet = /^(?:\d+\s*[.、)\]]\s*|[-*•]\s*)/.test(line);
         line = line.replace(/^(?:\d+\s*[.、)\]]\s*|[-*•]\s*)/, '').trim();
         if (!line || /^[\u4e00-\u9fff]/.test(line)) continue;
-
-        // 情況 1：有「英文 — 中文」分隔符號
-        const match = line.match(/^([A-Za-z][A-Za-z0-9\s'"’.,?!\/\-]*?)\s*(?:—|–|\s-\s|：|:)\s*(.+)$/);
-        if (match) {
-          const engPart = match[1].trim().replace(/\s+/g, ' ');
-          const zhPart = match[2].trim();
+        // 情況 1：有「英文 — 中文」或「英文 — 中文 — 例句」分隔符號
+        const parts = line.split(/\s*(?:—|–|\s-\s|：|\|)\s*/);
+        if (parts.length >= 2 && /^[A-Za-z][A-Za-z0-9\s'"’.,?!\/\-]*$/.test(parts[0].trim())) {
+          const engPart = parts[0].trim().replace(/\s+/g, ' ');
+          const zhPart = parts[1].trim();
+          const sentPart = parts.length >= 3 ? parts.slice(2).join(' — ').trim() : '';
           const lowerEng = engPart.toLowerCase();
           if (engPart.split(' ').length >= 2 && !seen.has(lowerEng)) {
             seen.add(lowerEng);
-            extractedIdiomList.push({ word: engPart, zh: zhPart, sentence: '', selected: !existingSet.has(lowerEng) });
+            extractedIdiomList.push({ word: engPart, zh: zhPart, sentence: sentPart, selected: !existingSet.has(lowerEng) });
           }
           continue;
         }
