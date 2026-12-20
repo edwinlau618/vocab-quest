@@ -44,8 +44,8 @@
         <p class="text-xs text-slate-400">Kid Knight vs. Fire Dragon • GitHub Pages + Firebase Cloud Sync</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span id="rankBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-600/30 border border-amber-500/50 text-amber-200">段位：銅3</span>
-        <span id="bestRankBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600/30 border border-emerald-500/50 text-emerald-200">🏆 最高：銅3</span>
+        <span id="rankBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-600/30 border border-amber-500/50 text-amber-200">段位：銅1</span>
+        <span id="bestRankBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600/30 border border-emerald-500/50 text-emerald-200">🏆 最高：銅1</span>
         <span id="livesBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-600/30 border border-rose-500/50 text-rose-200">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</span>
         <select id="activeBankSelect" onchange="changeActiveBank(this.value)" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-xs text-slate-100">
           <option value="master">總字庫 (Master)</option>
@@ -79,7 +79,7 @@
       <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3">
         <div class="flex justify-between text-xs text-slate-400 mb-2">
           <span>🛡️ Knight: <b id="knightPosText" class="text-sky-400">0</b></span>
-          <span id="stageStatus" class="text-amber-300 font-bold">Stage 1 • 銅3</span>
+          <span id="stageStatus" class="text-amber-300 font-bold">Stage 1 • 銅1</span>
           <span>🐉 Dragon: <b id="dragonPosText" class="text-rose-400">20</b></span>
         </div>
         <div id="battleTrack" class="grid gap-1" style="grid-template-columns: repeat(21, minmax(0, 1fr));"></div>
@@ -222,8 +222,8 @@
   <script>
     // ======= CONSTANTS & FILTER LISTS =======
     const RIVALS_RANKS = [
-      '銅3','銅2','銅1','銀3','銀2','銀1','金3','金2','金1',
-      '白金3','白金2','白金1','鑽石3','鑽石2','鑽石1','大師','宗師','王者'
+      '銅1','銅2','銅3','銀1','銀2','銀3','金1','金2','金3',
+      '白金1','白金2','白金3','鑽石1','鑽石2','鑽石3','大師','宗師','王者'
     ];
 
     const COMMON_NAMES = new Set([
@@ -525,19 +525,52 @@
     }
 
     // ======= AUDIO =======
+    function isIOSDevice() {
+      const ua = navigator.userAgent || '';
+      const isClassicIOS = /iPad|iPhone|iPod/.test(ua);
+      // 偵測 iPadOS 13+（預設會把 userAgent 偽裝成 Macintosh，但支援多點觸控）
+      const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      return isClassicIOS || isIPadOS;
+    }
+
+    function playSystemSpeech(word, lang) {
+      if (!('speechSynthesis' in window)) return false;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(word);
+        u.lang = lang;
+        u.rate = slowMode ? 0.68 : 0.92;
+
+        const voices = window.speechSynthesis.getVoices();
+        if (voices && voices.length > 0) {
+          const exact = voices.find(v => v.lang && v.lang.toLowerCase() === lang.toLowerCase());
+          const prefix = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+          if (exact) u.voice = exact;
+          else if (prefix) u.voice = prefix;
+        }
+
+        window.speechSynthesis.speak(u);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function playAudio(word) {
       if (!word) return;
       const lang = accent;
+
+      // iOS / iPadOS 環境：直接使用內建離線語音，避開 Screen Time 及自動播放限制
+      if (isIOSDevice()) {
+        if (playSystemSpeech(word, lang)) return;
+      }
+
+      // 其他環境（電腦 / Android）：優先使用 Google 翻譯語音，失敗時自動退回系統語音
       const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(word)}`;
       const audio = new Audio(url);
       audio.playbackRate = slowMode ? 0.72 : 1.0;
       audio.play().catch(() => {
-        if ('speechSynthesis' in window) {
-          const u = new SpeechSynthesisUtterance(word);
-          u.lang = lang;
-          u.rate = slowMode ? 0.7 : 0.95;
-          speechSynthesis.speak(u);
-        }
+        playSystemSpeech(word, lang);
       });
     }
 
