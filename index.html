@@ -1314,9 +1314,13 @@
       const zhBox = document.getElementById('zhDefBox');
       const sentBox = document.getElementById('sentenceBox');
       const area = document.getElementById('interactionArea');
+      const formLabel = currentWordObj.form || detectWordForm(currentWordObj.word, currentWordObj.sentence);
+      const formBadgeHtml = mode !== 'idiom'
+        ? ` <span class="ml-2 inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-500/30 border border-purple-400 text-purple-200 align-middle">型態：${formLabel}</span>`
+        : '';
 
       if (mode === 'dictation') {
-        zhBox.textContent = '🎧 請聽讀音，直接點擊下方橫線拼寫單詞';
+        zhBox.innerHTML = `🎧 請聽讀音，直接點擊下方橫線拼寫單詞${formBadgeHtml}`;
         sentBox.innerHTML = '';
         area.innerHTML = renderBlankSlots(currentWordObj.word, '');
         updateKeyboardPreviewBar(true);
@@ -1324,8 +1328,7 @@
         focusTyping();
         playAudio(currentWordObj.word);
       } else if (mode === 'spelling') {
-        const formLabel = currentWordObj.form || detectWordForm(currentWordObj.word, currentWordObj.sentence);
-        zhBox.innerHTML = `中文提示：${currentWordObj.zh} <span class="ml-2 px-2 py-0.5 rounded-full text-xs font-bold bg-purple-500/30 border border-purple-400 text-purple-200">型態：${formLabel}</span>`;
+        zhBox.innerHTML = `中文提示：${currentWordObj.zh}${formBadgeHtml}`;
         sentBox.innerHTML = currentWordObj.sentence.replace('___', `<span id="inlineSlots">${renderBlankSlots(currentWordObj.word, '')}</span>`);
         area.innerHTML = `<p class="text-xs text-slate-400">點擊上方橫線即可直接打字拼寫</p>`;
         updateKeyboardPreviewBar(true);
@@ -1333,7 +1336,9 @@
         focusTyping();
       } else {
         updateKeyboardPreviewBar(false);
-        zhBox.textContent = mode === 'idiom' ? `🧩 成語提示：${currentWordObj.zh}` : `中文提示：${currentWordObj.zh}`;
+        zhBox.innerHTML = mode === 'idiom'
+          ? `🧩 成語提示：${currentWordObj.zh}`
+          : `中文提示：${currentWordObj.zh}${formBadgeHtml}`;
         sentBox.textContent = currentWordObj.sentence;
         const distractors = pool.filter(x => x.word !== currentWordObj.word).sort(() => 0.5 - Math.random()).slice(0, 3);
         const options = [currentWordObj, ...distractors].sort(() => 0.5 - Math.random());
@@ -1392,6 +1397,25 @@
         const el = document.getElementById('inlineSlots');
         if (el) el.innerHTML = renderBlankSlots(currentWordObj.word, typedValue, status);
       }
+    }
+
+    function detectWordForm(word, sentence = '') {
+      const w = (word || '').toLowerCase().trim();
+      const s = (sentence || '').toLowerCase();
+      if (w.endsWith('ly') && w.length > 4) return 'Adverb (adv)';
+      if (w.endsWith('ing') && w.length > 4 && !KEEP_ING_WORDS.has(w)) {
+        if (/\b(is|are|was|were|be|been)\s+___/.test(s)) return 'Present Participle (V-ing)';
+        return 'Gerund / V-ing';
+      }
+      if (w.endsWith('ed') && w.length > 3) {
+        if (/\b(have|has|had|is|are|was|were|be|been)\s+___/.test(s)) return 'Past Participle (p.p.)';
+        return 'Past Tense / Adj (V-ed)';
+      }
+      if (/(ous|ful|less|able|ible|al|ive|ic|ish|ary|ory)$/.test(w)) return 'Adjective (adj)';
+      if (/(tion|sion|ment|ness|ity|ship|ance|ence|er|or|ist|ism)$/.test(w)) return 'Noun (n)';
+      if (/(ize|ise|ate|ify|en)$/.test(w)) return 'Verb (v)';
+      if (w.endsWith('s') && !w.endsWith('ss') && !NO_STRIP_S_WORDS.has(w) && w.length > 3) return 'Plural / 3rd Person (s)';
+      return 'Word (原形)';
     }
 
     function useHint() {
