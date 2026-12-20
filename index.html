@@ -345,12 +345,12 @@
     ]);
 
     const DEFAULT_WORDS = [
-      { word: 'hesitate', zh: '猶豫；遲疑；顧慮；吞吞吐吐', sentence: 'Please do not ___ to ask for help if you feel lost.' },
-      { word: 'peculiar', zh: '奇特的；古怪的；獨特的；不尋常的', sentence: 'He noticed a ___ cat standing at the corner of the street.' },
-      { word: 'suppose', zh: '假設；猜想；認為；應該', sentence: 'I ___ we should finish our homework before dinner.' },
-      { word: 'shudder', zh: '發抖；戰慄；不寒而慄', sentence: 'She gave a ___ when the cold wind blew through the window.' },
-      { word: 'mysterious', zh: '神祕的；不可思議的；難解的', sentence: 'A ___ owl flew silently past the bedroom window.' },
-      { word: 'whisper', zh: '低語；耳語；小聲說；沙沙作響', sentence: 'They began to ___ excitedly together near the door.' }
+      { word: 'hesitate', zh: '猶豫；遲疑；顧慮；吞吞吐吐', sentence: 'Please do not ___ to ask for help if you feel lost.', pos: 'verb' },
+      { word: 'peculiar', zh: '奇特的；古怪的；獨特的；不尋常的', sentence: 'He noticed a ___ cat standing at the corner of the street.', pos: 'adjective' },
+      { word: 'suppose', zh: '假設；猜想；認為；應該', sentence: 'I ___ we should finish our homework before dinner.', pos: 'verb' },
+      { word: 'shudder', zh: '發抖；戰慄；不寒而慄', sentence: 'She gave a ___ when the cold wind blew through the window.', pos: 'noun/verb' },
+      { word: 'mysterious', zh: '神祕的；不可思議的；難解的', sentence: 'A ___ owl flew silently past the bedroom window.', pos: 'adjective' },
+      { word: 'whisper', zh: '低語；耳語；小聲說；沙沙作響', sentence: 'They began to ___ excitedly together near the door.', pos: 'verb/noun' }
     ];
 
     const DEFAULT_IDIOMS = [
@@ -754,7 +754,10 @@
       const { word, entry } = resolved;
       const zh = (await fetchTraditionalChinese(word)) || '（暫無中文解釋）';
       const sentence = extractMeaningfulSentence(word, entry);
-      const item = { word, zh, sentence };
+      const posList = (entry && Array.isArray(entry.meanings))
+        ? [...new Set(entry.meanings.map(m => m.partOfSpeech).filter(Boolean))]
+        : [];
+      const item = { word, zh, sentence, pos: posList.join('/') };
 
       upsertToBank('master', item);
       if (store.activeBank !== 'master') upsertToBank(store.activeBank, item);
@@ -841,12 +844,65 @@
         const zh = await fetchTraditionalChinese(item.word);
         if (zh) item.zh = zh;
         const entry = await fetchDictionaryEntry(item.word);
-        if (entry) item.sentence = extractMeaningfulSentence(item.word, entry);
+        if (entry) {
+          item.sentence = extractMeaningfulSentence(item.word, entry);
+          if (Array.isArray(entry.meanings)) {
+            const posList = [...new Set(entry.meanings.map(m => m.partOfSpeech).filter(Boolean))];
+            if (posList.length > 0) item.pos = posList.join('/');
+          }
+        }
       }
       saveStore();
       btn.disabled = false;
       btn.textContent = '🔄 升級字典中文 & 例句';
       renderBankTable();
+    }
+
+    function exportBank() {
+      const dataStr = JSON.stringify(store, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vocab-quest-bank.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importBank(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.banks && typeof parsed.banks === 'object') {
+            store.banks = parsed.banks;
+            if (parsed.activeBank && store.banks[parsed.activeBank]) {
+              store.activeBank = parsed.activeBank;
+            }
+          }
+          if (Array.isArray(parsed.idioms)) store.idioms = parsed.idioms;
+          if (typeof parsed.bestRankIndex === 'number') {
+            store.bestRankIndex = Math.max(store.bestRankIndex || 0, parsed.bestRankIndex);
+          }
+          if (parsed.stats && typeof parsed.stats === 'object') {
+            store.stats = { ...(store.stats || {}), ...parsed.stats };
+          }
+          saveStore();
+          renderBankSelectors();
+          renderBankTable();
+          renderIdiomTable();
+          nextQuestion();
+        } catch (err) {
+          console.error('Import JSON error:', err);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     function deleteWord(word) {
@@ -1314,7 +1370,7 @@
       const zhBox = document.getElementById('zhDefBox');
       const sentBox = document.getElementById('sentenceBox');
       const area = document.getElementById('interactionArea');
-      const formLabel = currentWordObj.form || detectWordForm(currentWordObj.word, currentWordObj.sentence);
+      const formLabel = currentWordObj.form || detectWordForm(currentWordObj.word, currentWordObj.sentence, currentWordObj);
       const formBadgeHtml = mode !== 'idiom'
         ? ` <span class="ml-2 inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-500/30 border border-purple-400 text-purple-200 align-middle">型態：${formLabel}</span>`
         : '';
@@ -1399,9 +1455,11 @@
       }
     }
 
-    function detectWordForm(word, sentence = '') {
+    function detectWordForm(word, sentence = '', itemObj = null) {
       const w = (word || '').toLowerCase().trim();
       const s = (sentence || '').toLowerCase();
+
+      // 1. 優先偵測明顯字尾變化（過去式 / 分詞 / 副詞等）
       if (w.endsWith('ly') && w.length > 4) return 'Adverb (adv)';
       if (w.endsWith('ing') && w.length > 4 && !KEEP_ING_WORDS.has(w)) {
         if (/\b(is|are|was|were|be|been)\s+___/.test(s)) return 'Present Participle (V-ing)';
@@ -1411,10 +1469,34 @@
         if (/\b(have|has|had|is|are|was|were|be|been)\s+___/.test(s)) return 'Past Participle (p.p.)';
         return 'Past Tense / Adj (V-ed)';
       }
-      if (/(ous|ful|less|able|ible|al|ive|ic|ish|ary|ory)$/.test(w)) return 'Adjective (adj)';
+
+      // 2. 若字庫有儲存字典真實詞性 (pos)，直接顯示
+      if (itemObj && itemObj.pos) {
+        const p = itemObj.pos.toLowerCase();
+        const tags = [];
+        if (p.includes('adjective')) tags.push('Adj');
+        if (p.includes('adverb')) tags.push('Adv');
+        if (p.includes('verb')) tags.push('Verb');
+        if (p.includes('noun')) tags.push('Noun');
+        if (tags.length > 0) return tags.join(' / ');
+      }
+
+      // 3. 常見原形字尾規則
+      if (/(ous|ful|less|able|ible|al|ive|ic|ish|ary|ory|iar)$/.test(w)) return 'Adjective (adj)';
       if (/(tion|sion|ment|ness|ity|ship|ance|ence|er|or|ist|ism)$/.test(w)) return 'Noun (n)';
       if (/(ize|ise|ate|ify|en)$/.test(w)) return 'Verb (v)';
       if (w.endsWith('s') && !w.endsWith('ss') && !NO_STRIP_S_WORDS.has(w) && w.length > 3) return 'Plural / 3rd Person (s)';
+
+      // 4. 依例句文法位置推測（to ___ / a ___ / the ___）
+      if (/\bto\s+___\b/.test(s) || /\b(will|would|can|could|should|must|do|does|did|don't|do not)\s+___\b/.test(s)) {
+        return 'Verb (v)';
+      }
+      if (/\b(a|an|the|this|that|my|your|his|her)\s+___\s+[a-z]+/.test(s)) {
+        return 'Adjective (adj) / Noun (n)';
+      }
+      if (/\b(a|an|the|this|that|my|your|his|her)\s+___\b/.test(s)) {
+        return 'Noun (n)';
+      }
       return 'Word (原形)';
     }
 
