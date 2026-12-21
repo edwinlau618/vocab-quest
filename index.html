@@ -1275,6 +1275,26 @@
       // 若篩選後沒有單字，則暫時退回全部單字以免卡關
       return filtered.length > 0 ? filtered : rawPool;
     }
+
+    function updateHUD() {
+      const rank = RIVALS_RANKS[Math.min(currentRankIndex, RIVALS_RANKS.length - 1)];
+      const bestRank = RIVALS_RANKS[Math.min(store.bestRankIndex || 0, RIVALS_RANKS.length - 1)];
+      document.getElementById('rankBadge').textContent = `段位：${rank}`;
+      document.getElementById('bestRankBadge').textContent = `🏆 最高：${bestRank}`;
+      document.getElementById('livesBadge').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, maxLives - lives));
+      document.getElementById('knightPosText').textContent = knightPos;
+      document.getElementById('dragonPosText').textContent = dragonPos;
+      document.getElementById('stageStatus').textContent = `Rivals • ${rank}`;
+      document.getElementById('hintBtn').textContent = `💡 Hint (${hintsLeft})`;
+
+      const track = document.getElementById('battleTrack');
+      let html = '';
+      for (let i = 0; i < 21; i++) {
+        if (i === knightPos && i === dragonPos) html += `<div class="track-tile both">⚔️</div>`;
+        else if (i === knightPos) html += `<div class="track-tile knight">🛡️</div>`;
+        else if (i === dragonPos) html += `<div class="track-tile dragon">🐉</div>`;
+        else html += `<div class="track-tile">${i}</div>`;
+      }
       track.innerHTML = html;
     }
 
