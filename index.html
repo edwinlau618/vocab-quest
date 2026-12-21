@@ -70,6 +70,12 @@
         <button onclick="setMode('idiom')" id="mode-idiom" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200">🧩 Idiom Fill-in-the-Blank Choice</button>
         <button onclick="setMode('spelling')" id="mode-spelling" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200">Spelling Fill-in-the-Blank</button>
         <button onclick="setMode('dictation')" id="mode-dictation" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200">Audio Dictation</button>
+        <select id="wordScopeSelect" onchange="changeWordScope(this.value)" class="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-xs text-amber-200 font-bold">
+          <option value="all">範圍：全部 (新 + 舊)</option>
+          <option value="new7d">範圍：只限新字 (近 7 天)</option>
+          <option value="today">範圍：只限今天新字</option>
+          <option value="old">範圍：只限舊字</option>
+        </select>
         <div class="ml-auto flex items-center gap-2">
           <button onclick="useHint()" id="hintBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 border border-amber-500/50 text-amber-300 hover:bg-amber-500/30">💡 Hint (5)</button>
           <button onclick="playCurrentAudio()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500">🔊 朗讀</button>
@@ -389,6 +395,7 @@
 
     let currentRankIndex = 0;
     let mode = 'choice';
+    let wordScope = 'all';
     let accent = 'en-US';
     let slowMode = false;
     let knightPos = 0;
@@ -757,7 +764,7 @@
       const posList = (entry && Array.isArray(entry.meanings))
         ? [...new Set(entry.meanings.map(m => m.partOfSpeech).filter(Boolean))]
         : [];
-      const item = { word, zh, sentence, pos: posList.join('/') };
+      const item = { word, zh, sentence, pos: posList.join('/'), addedAt: Date.now() };
 
       upsertToBank('master', item);
       if (store.activeBank !== 'master') upsertToBank(store.activeBank, item);
@@ -915,34 +922,21 @@
       const list = store.banks[store.activeBank] || [];
       document.getElementById('bankCount').textContent = list.length;
       const body = document.getElementById('bankTableBody');
-      body.innerHTML = list.map(item => `
+      body.innerHTML = list.map(item => {
+        const dateLabel = item.addedAt
+          ? new Date(item.addedAt).toLocaleDateString('zh-HK', { month: 'numeric', day: 'numeric' })
+          : '舊字';
+        return `
         <tr class="border-b border-slate-700/60 hover:bg-slate-700/20">
-          <td class="py-2 pr-3 font-bold text-sky-300">${item.word}</td>
+          <td class="py-2 pr-3 font-bold text-sky-300">
+            ${item.word}
+            <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-normal ${item.addedAt ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-400'}">${dateLabel}</span>
+          </td>
           <td class="py-2 pr-3 text-amber-200">${item.zh || ''}</td>
           <td class="py-2 pr-3 text-slate-300 text-xs">${item.sentence || ''}</td>
           <td class="py-2 text-right">
             <button onclick="playAudio('${item.word}')" class="text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 mr-1">🔊</button>
             <button onclick="deleteWord('${item.word}')" class="text-xs px-2 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200">刪除</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    // ======= IDIOM BANK MANAGEMENT & EXTRACTOR =======
-    function renderIdiomTable() {
-      const list = store.idioms || [];
-      document.getElementById('idiomBankCount').textContent = list.length;
-      const body = document.getElementById('idiomTableBody');
-      body.innerHTML = list.map(item => {
-        const safeWord = item.word.replace(/'/g, "\\'");
-        return `
-        <tr class="border-b border-slate-700/60 hover:bg-slate-700/20">
-          <td class="py-2 pr-3 font-bold text-purple-300">${item.word}</td>
-          <td class="py-2 pr-3 text-amber-200">${item.zh || ''}</td>
-          <td class="py-2 pr-3 text-slate-300 text-xs">${item.sentence || ''}</td>
-          <td class="py-2 text-right whitespace-nowrap">
-            <button onclick="playAudio('${safeWord}')" class="text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 mr-1">🔊</button>
-            <button onclick="deleteIdiom('${safeWord}')" class="text-xs px-2 py-1 rounded bg-rose-600/30 hover:bg-rose-600/50 text-rose-200">刪除</button>
           </td>
         </tr>
       `;
@@ -1259,25 +1253,28 @@
       nextQuestion();
     }
 
-    function updateHUD() {
-      const rank = RIVALS_RANKS[Math.min(currentRankIndex, RIVALS_RANKS.length - 1)];
-      const bestRank = RIVALS_RANKS[Math.min(store.bestRankIndex || 0, RIVALS_RANKS.length - 1)];
-      document.getElementById('rankBadge').textContent = `段位：${rank}`;
-      document.getElementById('bestRankBadge').textContent = `🏆 最高：${bestRank}`;
-      document.getElementById('livesBadge').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, maxLives - lives));
-      document.getElementById('knightPosText').textContent = knightPos;
-      document.getElementById('dragonPosText').textContent = dragonPos;
-      document.getElementById('stageStatus').textContent = `Rivals • ${rank}`;
-      document.getElementById('hintBtn').textContent = `💡 Hint (${hintsLeft})`;
+    function changeWordScope(scope) {
+      wordScope = scope;
+      nextQuestion();
+    }
 
-      const track = document.getElementById('battleTrack');
-      let html = '';
-      for (let i = 0; i < 21; i++) {
-        if (i === knightPos && i === dragonPos) html += `<div class="track-tile both">⚔️</div>`;
-        else if (i === knightPos) html += `<div class="track-tile knight">🛡️</div>`;
-        else if (i === dragonPos) html += `<div class="track-tile dragon">🐉</div>`;
-        else html += `<div class="track-tile">${i}</div>`;
-      }
+    function filterPoolByScope(rawPool) {
+      if (wordScope === 'all' || mode === 'idiom') return rawPool;
+      const now = Date.now();
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
+
+      const filtered = rawPool.filter(item => {
+        const ts = item.addedAt || 0;
+        if (wordScope === 'today') return ts >= startOfToday.getTime();
+        if (wordScope === 'new7d') return ts >= sevenDaysAgo;
+        if (wordScope === 'old') return !item.addedAt || ts < sevenDaysAgo;
+        return true;
+      });
+      // 若篩選後沒有單字，則暫時退回全部單字以免卡關
+      return filtered.length > 0 ? filtered : rawPool;
+    }
       track.innerHTML = html;
     }
 
@@ -1328,13 +1325,14 @@
     }
 
     function nextQuestion() {
-      const pool = mode === 'idiom'
+      const basePool = mode === 'idiom'
         ? (store.idioms && store.idioms.length > 0 ? store.idioms : DEFAULT_IDIOMS)
         : (store.banks[store.activeBank] && store.banks[store.activeBank].length > 0
             ? store.banks[store.activeBank]
             : store.banks.master);
-      if (!pool || pool.length === 0) return;
+      if (!basePool || basePool.length === 0) return;
 
+      const pool = filterPoolByScope(basePool);
       const lastWord = currentWordObj ? currentWordObj.word.toLowerCase() : null;
       const candidates = pool.length > 1 ? pool.filter(x => x.word.toLowerCase() !== lastWord) : pool;
 
